@@ -736,13 +736,17 @@ $('zoom').addEventListener('input',()=>setZ(Math.pow(zMax(),v('zoom')/1000)));
 document.addEventListener('input',e=>{if(['olw','rfl','hl','sd','str','shp','fes','bri','con','sat','war','hue','fade','vig','grain','fint','sha','rad','blur','cw','ch','brush'].includes(e.target.id)){if(e.target.id[0]==='c'&&e.target.id.length===2)layout();else render()}});
 $('bgc').addEventListener('input',e=>{S.bg=e.target.value;render()});
 
+// dentro de la app Android: guardar directamente en la Galería
+const b64=bl=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]);f.readAsDataURL(bl)});
+async function appSave(bl,name){if(!window.JujoApp)return false;return JujoApp.guardar(await b64(bl),name,bl.type||'application/octet-stream')==='ok'}
 async function save(t){
   if(!img)return;
   const[W,H]=size(),c=document.createElement('canvas');c.width=W;c.height=H;
   draw(c.getContext('2d'),W,H,1);
   const blob=await new Promise(r=>c.toBlob(r,t==='png'?'image/png':'image/jpeg',.93));
-  const name=`jujo-studio-${W}x${H}.${t}`;
+  const name=`jujo-studio-${W}x${H}-${Date.now()}.${t}`;
   $('msg').textContent='';
+  if(window.JujoApp){$('msg').textContent=await appSave(blob,name)?'Guardada en la Galería, carpeta Jujo.':'No se ha podido guardar.';return}
   if(dl){
     try{await dl.save({filename:name,data:blob});$('msg').textContent='Guardada: '+name;return}
     catch(err){if(err&&err.code==='declined'){$('msg').textContent='No se ha guardado.';return}}
@@ -1164,6 +1168,7 @@ $('multi').addEventListener('change',async e=>{
   Object.assign(window,{});({src,img,cut,mask,raw,cutOn,orig,LM,PTS,mxM}=keep);imgVer++;cutUI();say('');render();
   $('bmsg').textContent=`${out.length} fotos listas.`;
   if(!out.length)return;
+  if(window.JujoApp){let n=0;for(const o of out)if(await appSave(new Blob([o.data],{type:'image/jpeg'}),`jujo-${Date.now()}-${o.name}`))n++;$('bmsg').textContent=`Guardadas ${n} fotos en la Galería, carpeta Jujo.`;return}
   if(dl){try{await dl.save({filename:`jujo-${out.length}-fotos.zip`,data:zip(out)});$('bmsg').textContent=`Guardadas ${out.length} fotos en un .zip.`;return}catch(err){if(err&&err.code==='declined'){$('bmsg').textContent='No se han guardado.';return}}}
   $('outimg').hidden=true;$('outimgs').innerHTML='';out.forEach(o=>{const im=document.createElement('img');im.src=o.url;im.alt='Foto terminada';$('outimgs').appendChild(im)});$('out').classList.add('show');
 });

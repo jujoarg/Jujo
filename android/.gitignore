@@ -1,0 +1,4 @@
+out/
+jujo.keystore
+*.apk
+*.idsig
