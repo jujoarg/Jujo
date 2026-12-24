@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jujo Studio</title>
-<meta name="claude:search" content="Editor de fotos en amarillo y negro para encajar una imagen en un marco: historia 9:16, post 4:5, cuadrado, horizontal o medida propia. Se elige el marco, se carga una foto y se amplía con los dedos o la barra de zoom tanto como haga falta, se mueve y se rellena el fondo con color o difuminado. Permite escribir textos con decenas de fuentes, colores, fondos, borde, sombra y neón. Recorta y endereza la foto. Quita el fondo con IA en el propio móvil, con pincel para borrar o recuperar zonas, tiene 18 filtros de color (Jujo, cine, retro, blanco y negro…) e incluye brillo, contraste, saturación, viñeta, grano, sombra y esquinas redondeadas, y guarda la imagen al tamaño exacto del marco.">
+<meta name="claude:search" content="Editor de fotos en amarillo y negro para encajar una imagen en un marco: historia 9:16, post 4:5, cuadrado, horizontal o medida propia. Se elige el marco, se carga una foto y se amplía con los dedos o la barra de zoom tanto como haga falta, se mueve y se rellena el fondo con color o difuminado. Permite añadir pegatinas y formas, y escribir textos con decenas de fuentes, colores, fondos, borde, sombra y neón. Recorta y endereza la foto. Quita el fondo con IA en el propio móvil, con pincel para borrar o recuperar zonas, tiene 18 filtros de color (Jujo, cine, retro, blanco y negro…) e incluye brillo, contraste, saturación, viñeta, grano, sombra y esquinas redondeadas, y guarda la imagen al tamaño exacto del marco.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -59,6 +59,10 @@ textarea{width:100%;font:18px Archivo,sans-serif;padding:10px 12px;border-radius
 #fonts .fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
 #fonts button{font-weight:400;font-size:20px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #presets button{font-size:17px}
+#stgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px;margin-top:10px;max-height:290px;overflow-y:auto;background:var(--k);border-radius:10px;padding:8px}
+#stgrid button{font:34px/1 'Noto Color Emoji',sans-serif;padding:6px;min-height:56px;display:flex;align-items:center;justify-content:center}
+#stgrid svg{width:38px;height:38px}
+#txted[data-k=e] .ot,#txted[data-k=e] .oc,#txted[data-k=s] .ot,#txted:not([data-k=s]) .os{display:none}
 #filters{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
 #filters button{flex:none;width:92px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;scroll-snap-align:start}
 #filters canvas{width:78px;height:78px;border-radius:8px;display:block;background:#000}
@@ -134,15 +138,23 @@ textarea{width:100%;font:18px Archivo,sans-serif;padding:10px 12px;border-radius
       </div>
       <p class="note">Estilos rápidos:</p>
       <div class="row" id="presets" style="margin-top:8px"></div>
-      <div id="txted" hidden>
+    </section>
+    <section id="stsec">
+      <h2>Pegatinas</h2>
+      <div class="row" id="stcat"></div>
+      <div id="stgrid"></div>
+    </section>
+    <section id="txted" hidden>
+      <h2 id="edtitle">Editar</h2>
+
         <div class="row" id="layers" style="margin:12px 0 8px"></div>
-        <textarea id="ttext" rows="2" aria-label="Escribe tu texto"></textarea>
+        <div class="ot"><textarea id="ttext" rows="2" aria-label="Escribe tu texto"></textarea>
         <div class="row" style="margin-top:8px">
           <button data-a="dup">Duplicar</button>
           <button data-a="deltxt">Borrar texto</button>
           <button data-a="donetxt">Listo</button>
         </div>
-        <h3>Letra</h3>
+        </div><div class="ot"><h3>Letra</h3>
         <div id="fonts"></div>
         <div class="row" style="margin-top:10px">
           <button data-t="bold">Negrita</button>
@@ -152,23 +164,22 @@ textarea{width:100%;font:18px Archivo,sans-serif;padding:10px 12px;border-radius
           <button data-al="center">Centro</button>
           <button data-al="right">Derecha</button>
         </div>
-        <label class="sl">Tamaño <input type="range" id="tsize" min="10" max="400" value="80"><output></output></label>
+        </div><label class="sl">Tamaño <input type="range" id="tsize" min="10" max="400" value="80"><output></output></label>
         <label class="sl">Giro <input type="range" id="trot" min="-180" max="180" value="0"><output></output></label>
-        <label class="sl">Espaciado <input type="range" id="tsp" min="-10" max="60" value="0"><output></output></label>
+        <div class="ot"><label class="sl">Espaciado <input type="range" id="tsp" min="-10" max="60" value="0"><output></output></label>
         <label class="sl">Interlineado <input type="range" id="tlh" min="70" max="200" value="115"><output></output></label>
-        <label class="sl">Opacidad <input type="range" id="top" min="10" max="100" value="100"><output></output></label>
-        <h3>Colores</h3>
+        </div><label class="sl">Opacidad <input type="range" id="top" min="10" max="100" value="100"><output></output></label>
+        <div class="oc"><h3>Colores</h3><div class="ot">
         <div class="row" id="ctarget"></div>
-        <div class="row" id="pal" style="margin-top:10px"></div>
-        <h3>Fondo del texto</h3>
+        </div><div class="row" id="pal" style="margin-top:10px"></div>
+        </div><div class="ot"><h3>Fondo del texto</h3>
         <div class="row" id="tbg"></div>
-        <h3>Efectos</h3>
+        </div><div class="os"><h3>Forma</h3><div class="row"><button data-fm="fill">Relleno</button><button data-fm="line">Contorno</button></div><label class="sl">Grosor <input type="range" id="tlw" min="2" max="30" value="8"><output></output></label></div><h3>Efectos</h3><div class="ot">
         <label class="sl">Borde <input type="range" id="tol" min="0" max="100" value="0"><output></output></label>
-        <label class="sl">Sombra <input type="range" id="tsh" min="0" max="100" value="0"><output></output></label>
-        <label class="sl">Brillo neón <input type="range" id="tgl" min="0" max="100" value="0"><output></output></label>
-        <p class="note">En la foto: toca un texto para elegirlo, arrástralo para moverlo y pellízcalo con dos dedos para cambiar tamaño y giro.</p>
-      </div>
-    </section>
+        </div><label class="sl">Sombra <input type="range" id="tsh" min="0" max="100" value="0"><output></output></label>
+        <div class="ot"><label class="sl">Brillo neón <input type="range" id="tgl" min="0" max="100" value="0"><output></output></label>
+        </div><p class="note">En la foto: toca un texto o pegatina para elegirlo, arrástralo para moverlo y pellízcalo con dos dedos para cambiar tamaño y giro.</p>
+          </section>
     <section>
       <h2>Fondo</h2>
       <div class="row" id="bgs"></div>
@@ -263,6 +274,33 @@ const PRE=[
   {n:'Rotulador',f:'Permanent Marker',c:'#ff3b30'}
 ];
 let T=[],sel=-1,ctarget='c';
+const EMO={
+  'Caras':'😀 😂 🤣 😍 😎 🥳 😜 🤩 😘 🙄 😱 😡 🥺 😴 🤔 🤫 🤯 😇 🤑 👀',
+  'Manos':'👍 👎 👏 🙌 🤝 ✌️ 🤞 👌 💪 👉 👈 👆 👇 ✋ 🙏 🤙',
+  'Motor':'🏍️ 🛵 🚗 🏎️ 🚙 🚚 🚲 🛞 🔧 🔩 🛠️ ⚙️ ⛽ 🔋 🏁 🚦 🪖 🧰',
+  'Amor':'❤️ 🧡 💛 💚 💙 💜 🖤 🤍 💕 💖 💘 💔 😻 💋',
+  'Fiesta':'🎉 🎊 🎈 🎁 🎂 🍾 🥂 🎵 🎶 🎤 📸 🎬 🏆 🥇',
+  'Comida':'🍕 🍔 🍟 🌮 🍣 🍩 🍦 ☕ 🍺 🍷 🍹 🥤 🍓 🍑',
+  'Naturaleza':'☀️ 🌙 ⭐ 🌈 ☁️ ⚡ ❄️ 🔥 🌊 🌴 🌸 🌻 🍀 🐶 🐱 🦋',
+  'Símbolos':'✅ ❌ ❗ ❓ 💯 ✨ 💥 💫 📍 📞 💬 🔔 💰 🏷️ 🆕 🆓 ⬆️ ⬇️ ➡️ ⬅️'
+};
+const star=(n,ro,ri)=>{let d='';for(let i=0;i<n*2;i++){const r=i%2?ri:ro,a=Math.PI*i/n-Math.PI/2;d+=(i?'L':'M')+(50+r*Math.cos(a)).toFixed(1)+' '+(50+r*Math.sin(a)).toFixed(1)}return d+'Z'};
+const SH={
+  flecha:{d:'M5 40 H62 V20 L95 50 L62 80 V60 H5 Z',fm:'fill'},
+  curva:{d:'M8 80 Q20 20 80 25 M66 10 L82 25 L64 40',fm:'line'},
+  circulo:{d:'M50 6 A44 44 0 1 1 49.9 6 Z',fm:'line'},
+  rect:{d:'M8 22 H92 V78 H8 Z',fm:'line'},
+  estrella:{d:star(5,46,19),fm:'fill'},
+  estallido:{d:star(14,48,36),fm:'fill'},
+  corazon:{d:'M50 88 C20 66 5 50 5 31 C5 15 17 6 30 6 C40 6 47 12 50 19 C53 12 60 6 70 6 C83 6 95 15 95 31 C95 50 80 66 50 88 Z',fm:'fill'},
+  bocadillo:{d:'M8 12 H92 V66 H46 L24 88 V66 H8 Z',fm:'fill'},
+  check:{d:'M14 52 L40 78 L88 22',fm:'line'},
+  cruz:{d:'M18 18 L82 82 M82 18 L18 82',fm:'line'},
+  subrayado:{d:'M6 66 Q30 50 50 60 T94 52',fm:'line'},
+  etiqueta:{d:'M6 30 H70 L94 50 L70 70 H6 Z',fm:'fill'}
+};
+const PATHS={};for(const k in SH)PATHS[k]=new Path2D(SH[k].d);
+let stcat='Motor';
 let orig=null,src=null,raw=null,mask=null,cut=null,cutOn=false,mode='move',hist=[];
 
 $('frames').innerHTML=FR.map(f=>`<button data-f="${f.id}">${f.n}<small>${f.s}</small></button>`).join('');
@@ -343,7 +381,7 @@ function thumbs(){
 function draw(ctx,W,H,k,preview){
   drawPhoto(ctx,W,H,k,!preview);
   ctx.setTransform(k,0,0,k,0,0);ctx.filter='none';
-  T.forEach((L,i)=>drawText(ctx,L,W,H,k,preview&&i===sel));
+  T.forEach((L,i)=>(L.k==='s'?drawShape:drawText)(ctx,L,W,H,k,preview&&i===sel));
 }
 function tfont(L,fs){return `${L.italic?'italic ':''}${L.bold?'700':'400'} ${fs}px "${L.f}", sans-serif`}
 function drawText(ctx,L,W,H,k,selected){
@@ -365,6 +403,16 @@ function drawText(ctx,L,W,H,k,selected){
   if(L.ol>0){ctx.lineWidth=L.ol/100*fs*.3;ctx.strokeStyle=L.oc;ctx.lineJoin='round';each((l,x,y)=>ctx.strokeText(l,x,y));ctx.shadowColor='transparent'}
   ctx.fillStyle=L.c;each((l,x,y)=>ctx.fillText(l,x,y));
   if(selected){ctx.shadowColor='transparent';ctx.globalAlpha=1;ctx.setLineDash([8/k,6/k]);ctx.lineWidth=2.5/k;ctx.strokeStyle='#ffd400';ctx.strokeRect(bx,by,BW,BH)}
+  ctx.restore();
+}
+function drawShape(ctx,L,W,H,k,selected){
+  const fs=L.size/1000*H;L._b={w:fs*1.1,h:fs*1.1};
+  ctx.save();ctx.translate(L.x*W,L.y*H);ctx.rotate(L.rot*Math.PI/180);ctx.globalAlpha=L.op/100;
+  if(L.sh>0){ctx.shadowColor=`rgba(0,0,0,${.3+L.sh/200})`;ctx.shadowBlur=L.sh/100*fs*.12*k;ctx.shadowOffsetY=L.sh/100*fs*.04*k}
+  ctx.save();ctx.scale(fs/100,fs/100);ctx.translate(-50,-50);
+  if(L.fm==='line'){ctx.lineWidth=L.lw;ctx.lineCap=ctx.lineJoin='round';ctx.strokeStyle=L.c;ctx.stroke(PATHS[L.s])}else{ctx.fillStyle=L.c;ctx.fill(PATHS[L.s])}
+  ctx.restore();
+  if(selected){ctx.shadowColor='transparent';ctx.globalAlpha=1;ctx.setLineDash([8/k,6/k]);ctx.lineWidth=2.5/k;ctx.strokeStyle='#ffd400';ctx.strokeRect(-L._b.w/2,-L._b.h/2,L._b.w,L._b.h)}
   ctx.restore();
 }
 function drawPhoto(ctx,W,H,k,full){
@@ -414,7 +462,7 @@ function sync(){
   $('blurrow').style.display=S.bg==='blur'?'':'none';
   const m=zMax();$('zoom').value=Math.round(Math.log(S.z)/Math.log(m)*1000);
   const[W,H]=size();$('zoomv').textContent=Math.round(S.z/(fillK(W,H)/fitK(W,H))*100)+'%';
-  const U={hue:'°',war:'',blur:'',brush:'',trot:'°',tsize:'',tsp:''};
+  const U={tlw:'',hue:'°',war:'',blur:'',brush:'',trot:'°',tsize:'',tsp:''};
   document.querySelectorAll('label.sl').forEach(l=>{const i=l.querySelector('input'),o=l.querySelector('output');if(o&&i.id!=='zoom')o.textContent=i.value+(i.id in U?U[i.id]:'%')});
 }
 const setZ=z=>{S.z=Math.max(.2,Math.min(zMax(),z));render()};
@@ -580,18 +628,19 @@ function hitText(px,py){
     if(Math.abs(u)<=L._b.w/2+sl&&Math.abs(w)<=L._b.h/2+sl)return i}
   return -1;
 }
-function addText(o){T.push(Object.assign({},DEF,o||{}));sel=T.length-1;panel();loadF(T[sel]);render()}
-const IDS={tsize:'size',trot:'rot',tsp:'sp',tlh:'lh',top:'op',tol:'ol',tsh:'sh',tgl:'gl'};
+function addText(o){T.push(Object.assign({},DEF,{y:.5+(T.length%4)*.08},o||{}));sel=T.length-1;panel();loadF(T[sel]);render()}
+const IDS={tlw:'lw',tsize:'size',trot:'rot',tsp:'sp',tlh:'lh',top:'op',tol:'ol',tsh:'sh',tgl:'gl'};
 function panel(){
-  const L=T[sel];$('txted').hidden=!L;
+  const L=T[sel];$('txted').hidden=!L;if(L){$('txted').dataset.k=L.k||'t';$('edtitle').textContent=L.k==='s'?'Editar forma':L.k==='e'?'Editar pegatina':'Editar texto'}
   $('layers').innerHTML=T.length>1?T.map((l,i)=>`<button data-ly="${i}" class="${i===sel?'on':''}"></button>`).join(''):'';
-  $('layers').querySelectorAll('button').forEach((b,i)=>b.textContent=(T[i].t||' ').split('\n')[0].slice(0,14)||'Texto');
+  $('layers').querySelectorAll('button').forEach((b,i)=>b.textContent=T[i].k==='s'?'Forma':(T[i].t||' ').split('\n')[0].slice(0,14)||'Texto');
   if(!L)return;
   if(document.activeElement!==$('ttext'))$('ttext').value=L.t;
   for(const id in IDS)$(id).value=L[IDS[id]];
   document.querySelectorAll('[data-font]').forEach(b=>b.classList.toggle('on',b.dataset.font===L.f));
   document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',!!L[b.dataset.t]));
   document.querySelectorAll('[data-al]').forEach(b=>b.classList.toggle('on',b.dataset.al===L.al));
+  document.querySelectorAll('[data-fm]').forEach(b=>b.classList.toggle('on',b.dataset.fm===L.fm));
   document.querySelectorAll('[data-tb]').forEach(b=>b.classList.toggle('on',b.dataset.tb===L.bg));
   document.querySelectorAll('[data-ct]').forEach(b=>b.classList.toggle('on',b.dataset.ct===ctarget));
   document.querySelectorAll('[data-pc]').forEach(b=>b.classList.toggle('on',b.dataset.pc===L[ctarget]));
@@ -605,6 +654,14 @@ $('ctarget').innerHTML=CT.map(([k,n])=>`<button data-ct="${k}">${n}</button>`).j
 $('tbg').innerHTML=TBG.map(([k,n])=>`<button data-tb="${k}">${n}</button>`).join('');
 $('presets').innerHTML=PRE.map((p,i)=>`<button data-pre="${i}" style="font-family:'${p.f}',sans-serif;${p.bg&&p.bg!=='none'?`background:${p.bc};color:${p.c};border-color:${p.bc}`:`color:${p.c==='#0b0b0b'?'#fff':p.c}`}">${p.n}</button>`).join('');
 document.fonts.addEventListener('loadingdone',render);
+function stickers(){
+  const cats=[...Object.keys(EMO),'Formas'];
+  $('stcat').innerHTML=cats.map(c=>`<button data-cat="${c}" class="${c===stcat?'on':''}">${c}</button>`).join('');
+  $('stgrid').innerHTML=stcat==='Formas'?Object.entries(SH).map(([k,z])=>`<button data-shp="${k}" aria-label="${k}"><svg viewBox="0 0 100 100"><path d="${z.d}" fill="${z.fm==='fill'?'#ffd400':'none'}" stroke="${z.fm==='line'?'#ffd400':'none'}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join('')
+    :EMO[stcat].split(' ').map(e=>`<button data-emo="${e}">${e}</button>`).join('');
+}
+stickers();
+{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap';document.head.appendChild(l)}
 $('ttext').addEventListener('input',e=>{if(T[sel]){T[sel].t=e.target.value;loadF(T[sel]);panel()}});
 $('tcolor').addEventListener('input',e=>{if(T[sel]){T[sel][ctarget]=e.target.value;if(ctarget==='bc'&&T[sel].bg==='none')T[sel].bg='box';if(ctarget==='oc'&&!T[sel].ol)T[sel].ol=30;if(ctarget==='gc'&&!T[sel].gl)T[sel].gl=60;panel();render()}});
 document.addEventListener('input',e=>{const k=IDS[e.target.id];if(k&&T[sel]){T[sel][k]=+e.target.value;render()}});
@@ -613,6 +670,10 @@ document.addEventListener('click',e=>{
   if(d.a==='addtxt'){addText();$('ttext').focus();$('ttext').select()}
   else if(d.pre!==undefined){const p=Object.assign({},DEF,PRE[d.pre]);delete p.n;if(L){const keep={t:L.t,x:L.x,y:L.y,size:L.size,rot:L.rot};Object.assign(L,p,keep);loadF(L);panel()}else addText(p)}
   else if(d.ly!==undefined){sel=+d.ly}
+  else if(d.cat){stcat=d.cat;stickers();return}
+  else if(d.emo){addText({k:'e',t:d.emo,f:'Noto Color Emoji',size:180,sh:20});return}
+  else if(d.shp){const z=SH[d.shp];T.push(Object.assign({},DEF,{y:.5+(T.length%4)*.08,k:'s',s:d.shp,fm:z.fm,lw:8,size:260,c:'#ffd400'}));sel=T.length-1;ctarget='c'}
+  else if(d.fm&&L){L.fm=d.fm}
   else if(!L)return;
   else if(d.a==='dup'){T.push(Object.assign({},L,{x:L.x+.04,y:L.y+.04}));sel=T.length-1}
   else if(d.a==='deltxt'){T.splice(sel,1);sel=-1}
