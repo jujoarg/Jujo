@@ -489,7 +489,7 @@ $('frames').innerHTML=FR.filter(f=>!f.g).map(f=>`<button data-f="${f.id}">${f.n}
 $('frames2').innerHTML=FR.filter(f=>f.g).map(f=>`<button data-f="${f.id}">${f.n}<small>${f.s}</small></button>`).join('');
 $('bgs').innerHTML=BG.map(b=>b.n?`<button data-b="${b.id}">${b.n}</button>`:`<button class="sw" data-b="${b.id}" style="background:${b.c}" aria-label="Fondo ${b.id}"></button>`).join('')+'<input type="color" id="bgc" value="#3a6df0" aria-label="Otro color">';
 
-const size=()=>{const f=FR.find(f=>f.id===S.fr);if(f.w)return[f.w,f.h];if(f.id==='orig'){if(!orig)return[1080,1350];const k=Math.min(1,8000/Math.max(orig.width,orig.height));return[Math.round(orig.width*k),Math.round(orig.height*k)]}return[Math.max(100,Math.min(8000,+$('cw').value||1080)),Math.max(100,Math.min(8000,+$('ch').value||1920))]};
+const size=()=>{const f=FR.find(f=>f.id===S.fr);if(f.w)return[f.w,f.h];if(f.id==='orig'){const o=src||orig;if(!o)return[1080,1350];const k=Math.min(1,8000/Math.max(o.width,o.height));return[Math.round(o.width*k),Math.round(o.height*k)]}return[Math.max(100,Math.min(8000,+$('cw').value||1080)),Math.max(100,Math.min(8000,+$('ch').value||1920))]};
 const idim=()=>S.rot%180?[img.height,img.width]:[img.width,img.height];
 const fitK=(W,H)=>{const[a,b]=idim();return Math.min(W/a,H/b)};
 const fillK=(W,H)=>{const[a,b]=idim();return Math.max(W/a,H/b)};
@@ -1165,7 +1165,7 @@ function cropApply(){
   if(cutOn&&mask){mask=straight(mask,C.a,C.r)}
   src=n;raw=null;hist=[];imgVer++;resetLocal();$('croporig').hidden=false;
   if(cutOn)rebuild();else img=src;
-  const[W,H]=size();S.z=fillK(W,H)/fitK(W,H);S.x=S.y=0;
+  S.fr='orig';S.z=1;S.x=S.y=0;S.rot=0;layout();
   $('crop').classList.remove('show');$('edge').closest('label').hidden=true;thumbs();render();
 }
 document.addEventListener('click',e=>{
