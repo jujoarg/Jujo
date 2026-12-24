@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jujo Retoca</title>
+<title>Jujo Studio</title>
 <meta name="claude:search" content="Editor de fotos en amarillo y negro para encajar una imagen en un marco: historia 9:16, post 4:5, cuadrado, horizontal o medida propia. Se elige el marco, se carga una foto y se amplía con los dedos o la barra de zoom tanto como haga falta, se mueve y se rellena el fondo con color o difuminado. Incluye brillo, contraste, saturación, sombra y esquinas redondeadas, y guarda la imagen al tamaño exacto del marco.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
@@ -52,7 +52,7 @@ input[type=color]{width:56px;height:44px;border:2px solid var(--k3);border-radiu
 </head>
 <body>
 <header>
-  <h1>Jujo<span>Retoca</span></h1>
+  <h1>Jujo<span>Studio</span></h1>
   <p>Elige un marco, mete tu foto y amplíala todo lo que quieras.</p>
   <label class="file">Elegir foto<input type="file" id="pick" accept="image/*"></label>
 </header>
@@ -226,7 +226,7 @@ async function save(t){
   const[W,H]=size(),c=document.createElement('canvas');c.width=W;c.height=H;
   draw(c.getContext('2d'),W,H,1);
   const blob=await new Promise(r=>c.toBlob(r,t==='png'?'image/png':'image/jpeg',.93));
-  const name=`jujo-retoca-${W}x${H}.${t}`;
+  const name=`jujo-studio-${W}x${H}.${t}`;
   $('msg').textContent='';
   if(dl){
     try{await dl.save({filename:name,data:blob});$('msg').textContent='Guardada: '+name;return}
