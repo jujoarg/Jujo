@@ -15,7 +15,7 @@ header{background:var(--y);color:var(--k);padding:14px 18px;display:flex;align-i
 header h1{margin:0;font-size:clamp(28px,6vw,44px);line-height:1.05;font-weight:900;letter-spacing:-.02em}
 header h1 span{display:inline-block;background:var(--k);color:var(--y);padding:0 .25em;margin-left:.15em}
 header p{margin:0;font-weight:500;flex:1 1 220px}
-main{max-width:1240px;margin:0 auto;padding:16px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+main{max-width:1240px;margin:0 auto;padding:16px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){main{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}#stage{position:sticky;top:12px}}
 #stage{background:var(--k2);border-radius:14px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:10px}
 #wrap{width:100%;height:min(68vh,720px);display:flex;align-items:center;justify-content:center}
@@ -71,6 +71,11 @@ textarea{width:100%;font:18px Archivo,sans-serif;padding:10px 12px;border-radius
 #filters{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
 #filters button{flex:none;width:92px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;scroll-snap-align:start}
 #filters canvas{width:78px;height:78px;border-radius:8px;display:block;background:#000}
+#tabs{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px;background:var(--k);padding:8px 0 10px;margin-bottom:4px;scrollbar-width:none}
+#tabs button{flex:none;border-radius:999px;font-size:15px;min-height:42px;padding:6px 16px}
+#tools{display:grid;gap:18px;align-content:start}
+#tools>section[hidden]{display:none}
+@media(max-width:899px){#wrap{height:min(52vh,620px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -86,7 +91,8 @@ textarea{width:100%;font:18px Archivo,sans-serif;padding:10px 12px;border-radius
     <div class="row" id="hbar"><button data-a="hundo">Deshacer</button><button data-a="hredo">Rehacer</button></div>
     <p id="hint">Arrastra para mover · pellizca con dos dedos (o rueda del ratón) para ampliar</p>
   </div>
-  <div>
+  <div id="tools">
+    <nav id="tabs" aria-label="Herramientas"></nav>
     <section>
       <h2>Marco</h2>
       <div class="row" id="frames"></div>
@@ -380,7 +386,7 @@ const PRE=[
   {n:'Elegante',f:'Playfair Display',italic:1,c:'#0b0b0b',bg:'strip',bc:'#ffffff'},
   {n:'Rotulador',f:'Permanent Marker',c:'#ff3b30'}
 ];
-let T=[],sel=-1,ctarget='c';
+let T=[],sel=-1,ctarget='c',tab='enc';
 const EMO={
   'Caras':'😀 😂 🤣 😍 😎 🥳 😜 🤩 😘 🙄 😱 😡 🥺 😴 🤔 🤫 🤯 😇 🤑 👀',
   'Manos':'👍 👎 👏 🙌 🤝 ✌️ 🤞 👌 💪 👉 👈 👆 👇 ✋ 🙏 🤙',
@@ -946,7 +952,7 @@ function hitText(px,py){
 function addText(o){T.push(Object.assign({},DEF,{y:.5+(T.length%4)*.08},o||{}));sel=T.length-1;panel();loadF(T[sel]);render()}
 const IDS={tlw:'lw',tsize:'size',trot:'rot',tsp:'sp',tlh:'lh',top:'op',tol:'ol',tsh:'sh',tgl:'gl'};
 function panel(){
-  const L=T[sel];$('txted').hidden=!L;if(L){$('txted').dataset.k=L.k||'t';$('edtitle').textContent=L.k==='i'?'Editar foto':L.k==='s'?'Editar forma':L.k==='e'?'Editar pegatina':'Editar texto'}
+  const L=T[sel];$('txted').hidden=!L||tab!=='txt';if(L&&tab!=='txt'&&$('tabs').children.length)showTab('txt');if(L){$('txted').dataset.k=L.k||'t';$('edtitle').textContent=L.k==='i'?'Editar foto':L.k==='s'?'Editar forma':L.k==='e'?'Editar pegatina':'Editar texto'}
   $('layers').innerHTML=T.length>1?T.map((l,i)=>`<button data-ly="${i}" class="${i===sel?'on':''}"></button>`).join(''):'';
   $('layers').querySelectorAll('button').forEach((b,i)=>b.textContent=T[i].k==='i'?'Foto '+(i+1):T[i].k==='s'?'Forma':(T[i].t||' ').split('\n')[0].slice(0,14)||'Texto');
   if(!L)return;
@@ -1231,6 +1237,19 @@ document.addEventListener('click',e=>{
   if(d.stdel!==undefined){const a=stLoad();a.splice(+d.stdel,1);stStore(a);stList()}
 },true);
 
+// ---- pestañas ----
+const TABS=[['enc','Encuadre'],['aju','Ajustar'],['ret','Retocar'],['txt','Texto'],['pro','Producto'],['mas','Collage y marcos'],['gua','Guardar']];
+const SEC={'Marco':'enc','Zoom':'enc','Recortar y enderezar':'enc','Fondo':'enc','Quitar el fondo':'pro','Plantillas':'pro','Retocar por zonas':'ret','Texto':'txt','Pegatinas':'txt','Editar':'txt','Filtros':'aju','Efectos':'aju','Ajustes de la foto':'aju','Mis estilos':'aju','Estilo producto':'pro','Collage y doble exposición':'mas','Marco decorativo':'mas','Guardar':'gua'};
+document.querySelectorAll('#tools>section').forEach(x=>{const h=x.querySelector('h2');x.dataset.tab=x.id==='txted'?'txt':SEC[h.textContent]||'enc'});
+$('tabs').innerHTML=TABS.map(([k,n])=>`<button data-tab="${k}">${n}</button>`).join('');
+try{tab=localStorage.getItem('jujo-tab')||'enc'}catch(e){}
+function showTab(t){
+  tab=t;try{localStorage.setItem('jujo-tab',t)}catch(e){}
+  document.querySelectorAll('#tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.tab===t);if(b.dataset.tab===t)b.scrollIntoView({inline:'nearest',block:'nearest'})});
+  document.querySelectorAll('#tools>section').forEach(x=>x.hidden=x.dataset.tab!==t||(x.id==='txted'&&!T[sel]));
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){showTab(b.dataset.tab);if(b.dataset.tab!=='ret'&&mode!=='move'&&mode!=='erase'&&mode!=='keep')setMode('move')}});
+showTab(tab);
 $('edge').addEventListener('input',()=>{if(raw){buildMask();hist=[]}});
 $('pick').addEventListener('change',e=>{const f=e.target.files[0];if(f)load(URL.createObjectURL(f))});
 document.addEventListener('dragover',e=>e.preventDefault());
