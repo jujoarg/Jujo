@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jujo Studio</title>
-<meta name="claude:search" content="Editor de fotos en amarillo y negro para encajar una imagen en un marco: historia 9:16, post 4:5, cuadrado, horizontal o medida propia. Se elige el marco, se carga una foto y se amplía con los dedos o la barra de zoom tanto como haga falta, se mueve y se rellena el fondo con color o difuminado. Permite escribir textos con decenas de fuentes, colores, fondos, borde, sombra y neón. Quita el fondo con IA en el propio móvil, con pincel para borrar o recuperar zonas, e incluye brillo, contraste, saturación, sombra y esquinas redondeadas, y guarda la imagen al tamaño exacto del marco.">
+<meta name="claude:search" content="Editor de fotos en amarillo y negro para encajar una imagen en un marco: historia 9:16, post 4:5, cuadrado, horizontal o medida propia. Se elige el marco, se carga una foto y se amplía con los dedos o la barra de zoom tanto como haga falta, se mueve y se rellena el fondo con color o difuminado. Permite escribir textos con decenas de fuentes, colores, fondos, borde, sombra y neón. Quita el fondo con IA en el propio móvil, con pincel para borrar o recuperar zonas, tiene 18 filtros de color (Jujo, cine, retro, blanco y negro…) e incluye brillo, contraste, saturación, viñeta, grano, sombra y esquinas redondeadas, y guarda la imagen al tamaño exacto del marco.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -54,6 +54,9 @@ textarea{width:100%;font:18px Archivo,sans-serif;padding:10px 12px;border-radius
 #fonts .fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
 #fonts button{font-weight:400;font-size:20px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #presets button{font-size:17px}
+#filters{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
+#filters button{flex:none;width:92px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;scroll-snap-align:start}
+#filters canvas{width:78px;height:78px;border-radius:8px;display:block;background:#000}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -159,11 +162,20 @@ textarea{width:100%;font:18px Archivo,sans-serif;padding:10px 12px;border-radius
       <label class="sl" id="blurrow">Difuminado <input type="range" id="blur" min="5" max="80" value="35"><output id="blurv"></output></label>
     </section>
     <section>
+      <h2>Filtros</h2>
+      <div id="filters"></div>
+      <label class="sl">Intensidad <input type="range" id="fint" min="0" max="100" value="100"><output></output></label>
+    </section>
+    <section>
       <h2>Ajustes de la foto</h2>
       <label class="sl">Brillo <input type="range" id="bri" min="50" max="150" value="100"><output></output></label>
       <label class="sl">Contraste <input type="range" id="con" min="50" max="150" value="100"><output></output></label>
       <label class="sl">Color <input type="range" id="sat" min="0" max="200" value="100"><output></output></label>
       <label class="sl">Calidez <input type="range" id="war" min="-50" max="50" value="0"><output></output></label>
+      <label class="sl">Tono <input type="range" id="hue" min="-180" max="180" value="0"><output></output></label>
+      <label class="sl">Desvanecer <input type="range" id="fade" min="0" max="100" value="0"><output></output></label>
+      <label class="sl">Viñeta <input type="range" id="vig" min="0" max="100" value="0"><output></output></label>
+      <label class="sl">Grano <input type="range" id="grain" min="0" max="100" value="0"><output></output></label>
       <div class="row"><button data-a="reset">Quitar ajustes</button></div>
     </section>
     <section>
@@ -239,11 +251,71 @@ const zMax=()=>{const[W,H]=size();return fillK(W,H)/fitK(W,H)*10};
 const v=id=>+$(id).value;
 
 function filt(){
-  const w=v('war');
-  return `brightness(${v('bri')}%) contrast(${v('con')}%) saturate(${v('sat')}%)`+(w>0?` sepia(${w*.6}%)`:w<0?` hue-rotate(${w*.4}deg)`:'');
+  const w=v('war'),h=v('hue');
+  return `brightness(${v('bri')}%) contrast(${v('con')}%) saturate(${v('sat')}%)`+(w>0?` sepia(${w*.6}%)`:w<0?` hue-rotate(${w*.4}deg)`:'')+(h?` hue-rotate(${h}deg)`:'');
+}
+// filtros: css + capa de color con modo de fusión + viñeta
+const FXS=[
+  {id:'none',n:'Original',css:''},
+  {id:'jujo',n:'Jujo',css:'grayscale(100%) contrast(125%)',o:['#ffd400','multiply',.6],vg:.3},
+  {id:'vivo',n:'Vivo',css:'saturate(145%) contrast(110%)'},
+  {id:'calido',n:'Cálido',css:'sepia(20%) saturate(130%)',o:['#ff9a3c','soft-light',.35]},
+  {id:'frio',n:'Frío',css:'saturate(105%) contrast(105%)',o:['#3c8cff','soft-light',.4]},
+  {id:'atardecer',n:'Atardecer',css:'saturate(125%) contrast(105%)',o:['#ff5e3a','soft-light',.45],vg:.25},
+  {id:'dorado',n:'Dorado',css:'sepia(30%) saturate(120%)',o:['#ffb300','soft-light',.4]},
+  {id:'cine',n:'Cine',css:'contrast(118%) saturate(85%)',o:['#0f7a8a','soft-light',.45],vg:.4},
+  {id:'drama',n:'Drama',css:'contrast(145%) saturate(75%) brightness(92%)',vg:.55},
+  {id:'retro',n:'Retro',css:'sepia(45%) contrast(92%) saturate(120%)',o:['#f5d7a1','multiply',.3],vg:.4},
+  {id:'vintage',n:'Vintage',css:'sepia(60%) contrast(85%) brightness(106%)',o:['#ffffff','lighten',.12],vg:.5},
+  {id:'pastel',n:'Pastel',css:'saturate(70%) brightness(112%) contrast(88%)',o:['#ffd1e8','soft-light',.4]},
+  {id:'noche',n:'Noche',css:'brightness(85%) contrast(115%) saturate(80%)',o:['#4b5cff','multiply',.3],vg:.4},
+  {id:'metal',n:'Metal',css:'saturate(55%) contrast(135%)',o:['#8aa0b0','overlay',.35]},
+  {id:'natural',n:'Natural',css:'saturate(118%) brightness(103%)',o:['#4caf50','soft-light',.15]},
+  {id:'bn',n:'B/N',css:'grayscale(100%) contrast(115%)'},
+  {id:'bnsuave',n:'B/N suave',css:'grayscale(100%) contrast(88%) brightness(108%)'},
+  {id:'bndrama',n:'B/N drama',css:'grayscale(100%) contrast(165%) brightness(95%)',vg:.5}
+];
+let thT=0,FX='none',imgVer=0,grainC=null;
+const LC={};
+function grainTile(){if(grainC)return grainC;grainC=document.createElement('canvas');grainC.width=grainC.height=256;const g=grainC.getContext('2d'),d=g.createImageData(256,256);for(let i=0;i<d.data.length;i+=4){const n=128+(Math.random()-.5)*255;d.data[i]=d.data[i+1]=d.data[i+2]=n;d.data[i+3]=255}g.putImageData(d,0,0);return grainC}
+// devuelve la foto con filtro y ajustes ya aplicados, a la resolución necesaria (con caché)
+function look(I,need,fx,slot){
+  fx=fx||FXS.find(f=>f.id===FX);
+  const M=Math.max(I.width,I.height),side=need>=M?M:Math.min(M,[256,512,1024,2048,4096].find(b=>b>=need)||M),f=side/M;
+  const it=fx.id==='none'?0:v('fint')/100;
+  const key=[imgVer,I===cut?'c':'s',side,filt(),fx.id,it,v('fade'),v('vig'),v('grain')].join('|');
+  slot=slot||(need===Infinity?'full':'prev');
+  if(LC[slot]&&LC[slot].key===key)return LC[slot].c;
+  const w=Math.max(1,Math.round(I.width*f)),h=Math.max(1,Math.round(I.height*f));
+  const c=LC[slot]&&LC[slot].c.width===w&&LC[slot].c.height===h?LC[slot].c:document.createElement('canvas');
+  c.width=w;c.height=h;const g=c.getContext('2d');
+  g.filter=filt();g.drawImage(I,0,0,w,h);
+  if(it>0){
+    g.globalAlpha=it;g.filter=filt()+' '+fx.css;g.drawImage(I,0,0,w,h);g.filter='none';
+    if(fx.o){g.globalCompositeOperation=fx.o[1];g.globalAlpha=fx.o[2]*it;g.fillStyle=fx.o[0];g.fillRect(0,0,w,h)}
+    g.globalAlpha=1;g.globalCompositeOperation='source-over';
+  }
+  g.filter='none';
+  const fd=v('fade')/100;if(fd){g.globalCompositeOperation='lighten';g.globalAlpha=fd*.5;g.fillStyle='#c8c8c8';g.fillRect(0,0,w,h);g.globalAlpha=1;g.globalCompositeOperation='source-over'}
+  const vg=Math.min(1,v('vig')/100+(fx.vg||0)*it);
+  if(vg>0){const R=Math.hypot(w,h)/2,gr=g.createRadialGradient(w/2,h/2,R*.35,w/2,h/2,R);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,`rgba(0,0,0,${vg*.85})`);g.fillStyle=gr;g.fillRect(0,0,w,h)}
+  const gn=v('grain')/100;if(gn){g.globalCompositeOperation='overlay';g.globalAlpha=gn*.5;g.fillStyle=g.createPattern(grainTile(),'repeat');g.save();g.scale(Math.max(1,w/1600),Math.max(1,w/1600));g.fillRect(0,0,w,h);g.restore();g.globalAlpha=1;g.globalCompositeOperation='source-over'}
+  if(I===cut){g.globalCompositeOperation='destination-in';g.drawImage(I,0,0,w,h);g.globalCompositeOperation='source-over'}
+  LC[slot]={key,c};return c;
+}
+function thumbs(){
+  if(!src)return;
+  const box=$('filters');
+  if(!box.children.length)box.innerHTML=FXS.map(f=>`<button data-fx="${f.id}"><canvas width="156" height="156"></canvas>${f.n}</button>`).join('');
+  const I=img,s=Math.min(I.width,I.height);
+  box.querySelectorAll('button').forEach((b,i)=>{
+    b.classList.toggle('on',b.dataset.fx===FX);
+    const L=look(I,312,FXS[i],'th'),g=b.querySelector('canvas').getContext('2d'),q=L.width/I.width;
+    g.clearRect(0,0,156,156);g.drawImage(L,(I.width-s)/2*q,(I.height-s)/2*q,s*q,s*q,0,0,156,156);
+  });
 }
 function draw(ctx,W,H,k,preview){
-  drawPhoto(ctx,W,H,k);
+  drawPhoto(ctx,W,H,k,!preview);
   ctx.setTransform(k,0,0,k,0,0);ctx.filter='none';
   T.forEach((L,i)=>drawText(ctx,L,W,H,k,preview&&i===sel));
 }
@@ -269,24 +341,24 @@ function drawText(ctx,L,W,H,k,selected){
   if(selected){ctx.shadowColor='transparent';ctx.globalAlpha=1;ctx.setLineDash([8/k,6/k]);ctx.lineWidth=2.5/k;ctx.strokeStyle='#ffd400';ctx.strokeRect(bx,by,BW,BH)}
   ctx.restore();
 }
-function drawPhoto(ctx,W,H,k){
+function drawPhoto(ctx,W,H,k,full){
   ctx.setTransform(k,0,0,k,0,0);
   ctx.filter='none';ctx.shadowColor='transparent';
   if(S.bg==='blur'){
     ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
     const c=fillK(W,H)*1.15;
-    ctx.save();ctx.filter=`blur(${v('blur')/1000*Math.max(W,H)*k}px) ${filt()} brightness(85%)`;
+    ctx.save();ctx.filter=`blur(${v('blur')/1000*Math.max(W,H)*k}px) brightness(85%)`;const B=look(src,Math.max(W,H)*k/4,null,'bg');
     ctx.translate(W/2,H/2);ctx.rotate(S.rot*Math.PI/180);if(S.flip)ctx.scale(-1,1);
-    ctx.drawImage(src,-src.width*c/2,-src.height*c/2,src.width*c,src.height*c);ctx.restore();
+    ctx.drawImage(B,-src.width*c/2,-src.height*c/2,src.width*c,src.height*c);ctx.restore();
   }else{ctx.fillStyle=S.bg;ctx.fillRect(0,0,W,H)}
   const sc=fitK(W,H)*S.z,dw=img.width*sc,dh=img.height*sc;
-  const r=v('rad')/100*Math.min(dw,dh)/2,sh=v('sha')/100;
+  const r=v('rad')/100*Math.min(dw,dh)/2,sh=v('sha')/100,LK=look(img,full?Infinity:Math.max(dw,dh)*k);
   ctx.save();
   ctx.translate(W/2+S.x*W,H/2+S.y*H);ctx.rotate(S.rot*Math.PI/180);if(S.flip)ctx.scale(-1,1);
   if(cutOn){
     // con fondo quitado: la sombra sigue la silueta y no hay esquinas
     if(sh>0){ctx.shadowColor=`rgba(0,0,0,${.25+sh*.45})`;ctx.shadowBlur=sh*.05*Math.max(W,H)*k;ctx.shadowOffsetY=sh*.02*Math.max(W,H)*k}
-    ctx.filter=filt();ctx.drawImage(cut,-dw/2,-dh/2,dw,dh);ctx.restore();return;
+    ctx.drawImage(LK,-dw/2,-dh/2,dw,dh);ctx.restore();return;
   }
   if(sh>0){
     ctx.save();ctx.shadowColor=`rgba(0,0,0,${.25+sh*.45})`;ctx.shadowBlur=sh*.06*Math.max(W,H)*k;
@@ -294,8 +366,7 @@ function drawPhoto(ctx,W,H,k){
     ctx.beginPath();ctx.roundRect(-dw/2,-dh/2,dw,dh,r);ctx.fill();ctx.restore();
   }
   if(r>0){ctx.beginPath();ctx.roundRect(-dw/2,-dh/2,dw,dh,r);ctx.clip()}
-  ctx.filter=filt();
-  ctx.drawImage(img,-dw/2,-dh/2,dw,dh);
+  ctx.drawImage(LK,-dw/2,-dh/2,dw,dh);
   ctx.restore();
 }
 
@@ -317,7 +388,7 @@ function sync(){
   $('blurrow').style.display=S.bg==='blur'?'':'none';
   const m=zMax();$('zoom').value=Math.round(Math.log(S.z)/Math.log(m)*1000);
   const[W,H]=size();$('zoomv').textContent=Math.round(S.z/(fillK(W,H)/fitK(W,H))*100)+'%';
-  const U={war:'',blur:'',brush:'',trot:'°',tsize:'',tsp:''};
+  const U={hue:'°',war:'',blur:'',brush:'',trot:'°',tsize:'',tsp:''};
   document.querySelectorAll('label.sl').forEach(l=>{const i=l.querySelector('input'),o=l.querySelector('output');if(o&&i.id!=='zoom')o.textContent=i.value+(i.id in U?U[i.id]:'%')});
 }
 const setZ=z=>{S.z=Math.max(.2,Math.min(zMax(),z));render()};
@@ -356,7 +427,7 @@ function zoomAt(f,px,py){
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY);render()},{passive:false});
 $('zoom').addEventListener('input',()=>setZ(Math.pow(zMax(),v('zoom')/1000)));
 
-document.addEventListener('input',e=>{if(['bri','con','sat','war','sha','rad','blur','cw','ch','brush'].includes(e.target.id)){if(e.target.id[0]==='c'&&e.target.id.length===2)layout();else render()}});
+document.addEventListener('input',e=>{if(['bri','con','sat','war','hue','fade','vig','grain','fint','sha','rad','blur','cw','ch','brush'].includes(e.target.id)){if(e.target.id[0]==='c'&&e.target.id.length===2)layout();else render()}});
 $('bgc').addEventListener('input',e=>{S.bg=e.target.value;render()});
 
 async function save(t){
@@ -377,6 +448,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.f){S.fr=b.dataset.f;layout();return}
   if(b.dataset.b){S.bg=b.dataset.b;render();return}
+  if(b.dataset.fx){FX=b.dataset.fx;document.querySelectorAll('[data-fx]').forEach(x=>x.classList.toggle('on',x===b));render();return}
   if(b.dataset.m){mode=b.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b));cv.style.cursor=mode==='move'?'':'crosshair';return}
   const a=b.dataset.a,[W,H]=size();if(!a)return;
   if(a==='fit'){S.z=1;S.x=S.y=0}
@@ -384,11 +456,11 @@ document.addEventListener('click',e=>{
   if(a==='center'){S.x=S.y=0}
   if(a==='rot'){S.rot=(S.rot+90)%360}
   if(a==='flip'){S.flip=!S.flip}
-  if(a==='reset'){['bri','con','sat'].forEach(i=>$(i).value=100);$('war').value=0}
+  if(a==='reset'){['bri','con','sat'].forEach(i=>$(i).value=100);['war','hue','fade','vig','grain'].forEach(i=>$(i).value=0);FX='none';$('fint').value=100;thumbs()}
   if(a==='jpg'||a==='png'){save(a);return}
   if(a==='close'){$('out').classList.remove('show');return}
   if(a==='cut'){removeBg();return}
-  if(a==='uncut'){cutOn=false;img=src;cutUI();render();return}
+  if(a==='uncut'){cutOn=false;img=src;cutUI();render();thumbs();return}
   if(a==='undo'){if(hist.length){mask.getContext('2d').putImageData(hist.pop(),0,0);rebuild()}return}
   if(a==='product'){S.bg='#ffffff';S.z=.85;S.x=S.y=0;$('sha').value=45;render();return}
   render();
@@ -398,7 +470,7 @@ function load(url){const i=new Image();i.onload=()=>{
   // fotos enormes se reducen a 4096 px de lado para que el móvil vaya fluido
   const f=Math.min(1,4096/Math.max(i.width,i.height)),c=document.createElement('canvas');
   c.width=Math.round(i.width*f);c.height=Math.round(i.height*f);c.getContext('2d').drawImage(i,0,0,c.width,c.height);
-  src=img=c;cutOn=false;raw=null;hist=[];cutUI();
+  src=img=c;imgVer++;cutOn=false;raw=null;hist=[];cutUI();setTimeout(thumbs,0);
   const[W,H]=size();S.z=fillK(W,H)/fitK(W,H);S.x=S.y=0;S.rot=0;S.flip=false;layout()};i.src=url}
 
 // ---- quitar el fondo (IA u2netp ejecutada en el propio móvil) ----
@@ -454,7 +526,7 @@ function rebuild(){
   cut=cut&&cut.width===src.width&&cut.height===src.height?cut:document.createElement('canvas');
   cut.width=src.width;cut.height=src.height;const g=cut.getContext('2d');
   g.drawImage(src,0,0);g.globalCompositeOperation='destination-in';g.drawImage(mask,0,0);g.globalCompositeOperation='source-over';
-  img=cut;render();
+  img=cut;imgVer++;render();clearTimeout(thT);thT=setTimeout(thumbs,250);
 }
 function snap(){hist.push(mask.getContext('2d').getImageData(0,0,mask.width,mask.height));if(hist.length>8)hist.shift()}
 function toImg(px,py){
@@ -527,6 +599,7 @@ document.addEventListener('click',e=>{
   else return;
   panel();render();
 });
+document.addEventListener('change',e=>{if(['bri','con','sat','war','hue','fade','vig','grain','fint'].includes(e.target.id))thumbs()});
 $('edge').addEventListener('input',()=>{if(raw){buildMask();hist=[]}});
 $('pick').addEventListener('change',e=>{const f=e.target.files[0];if(f)load(URL.createObjectURL(f))});
 document.addEventListener('dragover',e=>e.preventDefault());
