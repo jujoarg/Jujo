@@ -76,23 +76,61 @@ textarea{width:100%;font:18px Archivo,sans-serif;padding:10px 12px;border-radius
 #tools{display:grid;gap:18px;align-content:start}
 #tools>section[hidden]{display:none}
 @media(max-width:899px){#wrap{height:min(52vh,620px)}}
+html,body{height:100%}
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+header{padding:8px 12px;gap:8px;flex-wrap:nowrap;background:var(--k);color:var(--w);border-bottom:2px solid var(--y)}
+header h1{font-size:17px;flex:1;text-align:center;white-space:nowrap;min-width:0;overflow:hidden}header h1 span{background:var(--y);color:var(--k)}
+.hb{display:flex;gap:4px}.hb button{min-width:40px;padding:6px 8px;font-size:14px}
+#openb{font-size:15px;padding:8px 14px}
+main{flex:1;min-height:0;display:flex!important;flex-direction:column;padding:0!important;max-width:none!important;gap:0!important}
+#stage{flex:1;min-height:0;position:relative!important;top:auto!important;border-radius:0!important;padding:8px!important;background:var(--k)!important}
+#wrap{height:100%!important}
+#tools{flex:none;width:100%;box-sizing:border-box;align-self:stretch;max-height:46dvh;overflow-y:auto;display:none!important;background:var(--k2);border-top:2px solid var(--y);padding:0 12px 14px;gap:10px}
+#tools.open{display:grid!important}
+#tools>section{padding:4px 2px;background:none}
+#shead{position:sticky;top:0;z-index:3;background:var(--k2);display:flex;align-items:center;gap:8px;padding:8px 0}
+#shead b{flex:1;font-size:18px;color:var(--y);text-align:center}
+#tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}@media(max-width:340px){#tgrid{grid-template-columns:repeat(3,1fr)}}
+#tgrid[hidden]{display:none}
+#tgrid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 2px;font-size:12px;font-weight:500;min-height:78px;line-height:1.15}
+#tgrid svg,#bnav svg{width:28px;height:28px;fill:none;stroke:var(--y);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#bnav{display:flex;background:var(--k);border-top:1px solid var(--k3);padding-bottom:env(safe-area-inset-bottom)}
+#bnav button{flex:1;border-radius:0;background:none;border:0;min-height:62px;font-size:14px;color:var(--g);display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px}
+#bnav button.on{color:var(--y);box-shadow:inset 0 3px 0 var(--y)}
+#bnav svg{width:24px;height:24px}
+#adj{flex:none;width:100%;box-sizing:border-box;align-self:stretch;background:var(--k2);border-top:2px solid var(--y);padding:8px 12px 10px;display:grid;gap:6px}#adj[hidden]{display:none}
+.arow{display:flex;align-items:center;gap:8px}.arow b{flex:1;text-align:center;color:var(--y);font-size:17px}
+#ax,#aok,#shx,#shok{min-width:56px;font-size:20px}
+#aok,#shok{background:var(--y);color:var(--k);border-color:var(--y)}
+#pchips{flex-wrap:nowrap;overflow-x:auto}#pchips button{flex:none;font-size:14px;min-height:38px;padding:4px 12px}
+#pill{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:rgba(11,11,11,.85);border:2px solid var(--y);border-radius:999px;padding:6px 16px;font-weight:700;z-index:2;pointer-events:none;white-space:nowrap}#pill span{color:var(--y)}
+#plist{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(11,11,11,.92);border-radius:14px;padding:8px;z-index:3;min-width:220px;pointer-events:none}
+#plist div{display:flex;justify-content:space-between;gap:20px;padding:8px 14px;border-radius:8px}#plist div.on{background:var(--y);color:var(--k)}
+#locsec>.row:first-of-type,#tools>section>h2{display:none}
+#tools>section#txted>h2{display:block;font-size:16px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header>
+  <label class="file" id="openb">Abrir<input type="file" id="pick" accept="image/*"></label>
   <h1>Jujo<span>Studio</span></h1>
-  <p>Elige un marco, mete tu foto y amplíala todo lo que quieras.</p>
-  <label class="file">Elegir foto<input type="file" id="pick" accept="image/*"></label>
+  <div class="hb"><button id="cmp" aria-label="Mantén pulsado para ver la original">Original</button><button data-a="hundo" aria-label="Deshacer">↶</button><button data-a="hredo" aria-label="Rehacer">↷</button></div>
 </header>
 <main>
   <div id="stage">
     <div id="wrap"><canvas id="cv"></canvas></div>
-    <div class="row" id="hbar"><button data-a="hundo">Deshacer</button><button data-a="hredo">Rehacer</button></div>
-    <p id="hint">Arrastra para mover · pellizca con dos dedos (o rueda del ratón) para ampliar</p>
+    <div id="pill" hidden></div>
+    <div id="plist" hidden></div>
+  </div>
+  <div id="adj" hidden>
+    <div class="row" id="pchips"></div>
+    <input type="range" id="aslider" aria-label="Valor">
+    <div class="arow"><button id="ax" aria-label="Cancelar">✕</button><b id="adjname"></b><button id="aok" aria-label="Aplicar">✓</button></div>
   </div>
   <div id="tools">
-    <nav id="tabs" aria-label="Herramientas"></nav>
+    <div id="shead"><button id="shx" aria-label="Cancelar">✕</button><b id="shtitle"></b><button id="shok" aria-label="Aplicar">✓</button><button id="shclose">Cerrar</button></div>
+    <div id="tgrid" hidden></div>
     <section>
       <h2>Marco</h2>
       <div class="row" id="frames"></div>
@@ -273,12 +311,14 @@ textarea{width:100%;font:18px Archivo,sans-serif;padding:10px 12px;border-radius
       <label class="sl">Desvanecer <input type="range" id="fade" min="0" max="100" value="0"><output></output></label>
       <label class="sl">Viñeta <input type="range" id="vig" min="0" max="100" value="0"><output></output></label>
       <label class="sl">Grano <input type="range" id="grain" min="0" max="100" value="0"><output></output></label>
-      <h3>Curvas</h3>
+      <div class="row"><button data-a="reset">Quitar ajustes</button></div>
+    </section>
+    <section>
+      <h2>Curvas</h2>
       <div class="row" id="cch"></div>
       <div id="cbox"><canvas id="ccv" width="560" height="560" aria-label="Curva de tonos"></canvas></div>
       <div class="row" id="cpre"></div>
       <p class="note">Arrastra la línea para aclarar u oscurecer tonos. Toca dos veces un punto para quitarlo.</p>
-      <div class="row"><button data-a="reset">Quitar ajustes</button></div>
     </section>
     <section>
       <h2>Estilo producto</h2>
@@ -322,6 +362,7 @@ textarea{width:100%;font:18px Archivo,sans-serif;padding:10px 12px;border-radius
     </section>
   </div>
 </main>
+<nav id="bnav" aria-label="Menú"><button data-nav="est"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Estilos</button><button data-nav="her"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l4 4M3 21l3-1 12-12-2-2L4 18zM16 3l5 5"/></svg>Herramientas</button><button data-nav="gua"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Guardar</button></nav>
 <div id="crop" role="dialog" aria-label="Recortar y enderezar">
   <div id="cwrap"><canvas id="ec"></canvas></div>
   <div id="cpanel">
@@ -346,6 +387,7 @@ textarea{width:100%;font:18px Archivo,sans-serif;padding:10px 12px;border-radius
 {
 const $=i=>document.getElementById(i);
 const FR=[
+  {id:'orig',n:'Original',s:'tal cual',w:0,h:0},
   {id:'story',n:'Historia',s:'9:16',w:1080,h:1920},
   {id:'post',n:'Post',s:'4:5',w:1080,h:1350},
   {id:'sq',n:'Cuadrado',s:'1:1',w:1080,h:1080},
@@ -364,7 +406,7 @@ const BG=[
   {id:'blur',n:'Difuminado',c:''},{id:'mirror',n:'Espejo (ampliar foto)',c:''},{id:'portrait',n:'Desenfoque retrato',c:''},
   {id:'#0b0b0b',c:'#0b0b0b'},{id:'#ffd400',c:'#ffd400'},{id:'#ffffff',c:'#ffffff'},{id:'#f2efe8',c:'#f2efe8'}
 ];
-const S={fr:'story',bg:'blur',z:1,x:0,y:0,rot:0,flip:false};
+const S={fr:'orig',bg:'blur',z:1,x:0,y:0,rot:0,flip:false};
 let img=null,dl=null;
 // recorte: src = foto original, raw = máscara de la IA (320x320), mask = máscara a tamaño foto, cut = foto recortada
 const FONTS={
@@ -386,7 +428,7 @@ const PRE=[
   {n:'Elegante',f:'Playfair Display',italic:1,c:'#0b0b0b',bg:'strip',bc:'#ffffff'},
   {n:'Rotulador',f:'Permanent Marker',c:'#ff3b30'}
 ];
-let T=[],sel=-1,ctarget='c',tab='enc';
+let T=[],sel=-1,ctarget='c',tab='',TOOL=null;
 const EMO={
   'Caras':'😀 😂 🤣 😍 😎 🥳 😜 🤩 😘 🙄 😱 😡 🥺 😴 🤔 🤫 🤯 😇 🤑 👀',
   'Manos':'👍 👎 👏 🙌 🤝 ✌️ 🤞 👌 💪 👉 👈 👆 👇 ✋ 🙏 🤙',
@@ -422,7 +464,7 @@ $('frames').innerHTML=FR.filter(f=>!f.g).map(f=>`<button data-f="${f.id}">${f.n}
 $('frames2').innerHTML=FR.filter(f=>f.g).map(f=>`<button data-f="${f.id}">${f.n}<small>${f.s}</small></button>`).join('');
 $('bgs').innerHTML=BG.map(b=>b.n?`<button data-b="${b.id}">${b.n}</button>`:`<button class="sw" data-b="${b.id}" style="background:${b.c}" aria-label="Fondo ${b.id}"></button>`).join('')+'<input type="color" id="bgc" value="#3a6df0" aria-label="Otro color">';
 
-const size=()=>{const f=FR.find(f=>f.id===S.fr);if(f.w)return[f.w,f.h];return[Math.max(100,Math.min(8000,+$('cw').value||1080)),Math.max(100,Math.min(8000,+$('ch').value||1920))]};
+const size=()=>{const f=FR.find(f=>f.id===S.fr);if(f.w)return[f.w,f.h];if(f.id==='orig'){if(!orig)return[1080,1350];const k=Math.min(1,8000/Math.max(orig.width,orig.height));return[Math.round(orig.width*k),Math.round(orig.height*k)]}return[Math.max(100,Math.min(8000,+$('cw').value||1080)),Math.max(100,Math.min(8000,+$('ch').value||1920))]};
 const idim=()=>S.rot%180?[img.height,img.width]:[img.width,img.height];
 const fitK=(W,H)=>{const[a,b]=idim();return Math.min(W/a,H/b)};
 const fillK=(W,H)=>{const[a,b]=idim();return Math.max(W/a,H/b)};
@@ -684,7 +726,7 @@ function layout(){
   render();
 }
 let raf=0;
-function render(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(!img)return;const[W,H]=size();draw(cx,W,H,cv.width/W,true);sync()})}
+function render(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(!img)return;const[W,H]=size();if(ORIG){const k=cv.width/W;cx.setTransform(k,0,0,k,0,0);cx.filter='none';cx.fillStyle='#0b0b0b';cx.fillRect(0,0,W,H);const f=Math.min(W/orig.width,H/orig.height);cx.drawImage(orig,(W-orig.width*f)/2,(H-orig.height*f)/2,orig.width*f,orig.height*f)}else draw(cx,W,H,cv.width/W,true);sync()})}
 function sync(){
   document.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===S.fr));
   document.querySelectorAll('[data-b]').forEach(b=>b.classList.toggle('on',b.dataset.b===S.bg));
@@ -703,6 +745,7 @@ const pt=()=>{const a=[...P.values()];if(a.length<2)return{x:a[0].x,y:a[0].y,d:0
 let painting=false,textDrag=false;
 cv.addEventListener('pointerdown',e=>{
   cv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});last=pt();
+  if(TOOL&&TOOL.p){if(P.size===1)adjDown(e);return}
   if(mode==='pt'&&P.size===1&&src){ptDown(e);return}
   painting=((mode==='erase'||mode==='keep')?cutOn:mode!=='move'&&mode!=='pt')&&P.size===1;
   if(!painting&&P.size===1){const h=hitText(e.clientX,e.clientY);textDrag=h>=0;if(h!==sel){sel=h;panel();render()}}
@@ -710,6 +753,7 @@ cv.addEventListener('pointerdown',e=>{
 });
 cv.addEventListener('pointermove',e=>{
   if(!P.has(e.pointerId))return;const prev=P.get(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(TOOL&&TOOL.p){if(ADJ.drag)adjMove(e);return}
   if(P.size>1){painting=false;ptDrag=false}
   if(ptDrag&&PTS[psel]){const q=toImg(e.clientX,e.clientY);PTS[psel].x=q.x/src.width;PTS[psel].y=q.y/src.height;render();return}
   if(painting){paint(e.clientX,e.clientY,prev);return}
@@ -723,7 +767,7 @@ cv.addEventListener('pointermove',e=>{
   if(n.d&&last.d)zoomAt(n.d/last.d,n.x,n.y);
   last=n;render();
 });
-const up=e=>{P.delete(e.pointerId);last=P.size?pt():null;if(!P.size){if(curS){const g=LM[curK].getContext('2d');g.globalAlpha=v('lstr')/100*.6;g.drawImage(curS,0,0);g.globalAlpha=1;curS=null;lmVer++;render()}if(painting&&mode==='lb')thumbsSoon();painting=false;ptDrag=false}};
+const up=e=>{if(ADJ.drag)adjUp();P.delete(e.pointerId);last=P.size?pt():null;if(!P.size){if(curS){const g=LM[curK].getContext('2d');g.globalAlpha=v('lstr')/100*.6;g.drawImage(curS,0,0);g.globalAlpha=1;curS=null;lmVer++;render()}if(painting&&mode==='lb')thumbsSoon();painting=false;ptDrag=false}};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 function zoomAt(f,px,py){
   const r=cv.getBoundingClientRect(),nz=Math.max(.2,Math.min(zMax(),S.z*f));f=nz/S.z;
@@ -956,7 +1000,7 @@ function hitText(px,py){
 function addText(o){T.push(Object.assign({},DEF,{y:.5+(T.length%4)*.08},o||{}));sel=T.length-1;panel();loadF(T[sel]);render()}
 const IDS={tlw:'lw',tsize:'size',trot:'rot',tsp:'sp',tlh:'lh',top:'op',tol:'ol',tsh:'sh',tgl:'gl'};
 function panel(){
-  const L=T[sel];$('txted').hidden=!L||tab!=='txt';if(L&&tab!=='txt'&&$('tabs').children.length)showTab('txt');if(L){$('txted').dataset.k=L.k||'t';$('edtitle').textContent=L.k==='i'?'Editar foto':L.k==='s'?'Editar forma':L.k==='e'?'Editar pegatina':'Editar texto'}
+  const L=T[sel];const inT=typeof TOOL!=='undefined'&&TOOL&&(TOOL.id==='texto'||TOOL.id==='pegatinas');$('txted').hidden=!L||!inT;if(L&&!inT&&typeof TOOL!=='undefined'&&!(TOOL&&TOOL.p))openTool(L.k==='e'||L.k==='s'?'pegatinas':'texto');if(L){$('txted').dataset.k=L.k||'t';$('edtitle').textContent=L.k==='i'?'Editar foto':L.k==='s'?'Editar forma':L.k==='e'?'Editar pegatina':'Editar texto'}
   $('layers').innerHTML=T.length>1?T.map((l,i)=>`<button data-ly="${i}" class="${i===sel?'on':''}"></button>`).join(''):'';
   $('layers').querySelectorAll('button').forEach((b,i)=>b.textContent=T[i].k==='i'?'Foto '+(i+1):T[i].k==='s'?'Forma':(T[i].t||' ').split('\n')[0].slice(0,14)||'Texto');
   if(!L)return;
@@ -1242,19 +1286,122 @@ document.addEventListener('click',e=>{
   if(d.stdel!==undefined){const a=stLoad();a.splice(+d.stdel,1);stStore(a);stList()}
 },true);
 
-// ---- pestañas ----
-const TABS=[['enc','Encuadre'],['aju','Ajustar'],['ret','Retocar'],['txt','Texto'],['pro','Producto'],['mas','Collage y marcos'],['gua','Guardar']];
-const SEC={'Marco':'enc','Zoom':'enc','Recortar y enderezar':'enc','Fondo':'enc','Quitar el fondo':'pro','Plantillas':'pro','Retocar por zonas':'ret','Texto':'txt','Pegatinas':'txt','Editar':'txt','Filtros':'aju','Efectos':'aju','Ajustes de la foto':'aju','Mis estilos':'aju','Estilo producto':'pro','Collage y doble exposición':'mas','Marco decorativo':'mas','Guardar':'gua'};
-document.querySelectorAll('#tools>section').forEach(x=>{const h=x.querySelector('h2');x.dataset.tab=x.id==='txted'?'txt':SEC[h.textContent]||'enc'});
-$('tabs').innerHTML=TABS.map(([k,n])=>`<button data-tab="${k}">${n}</button>`).join('');
-try{tab=localStorage.getItem('jujo-tab')||'enc'}catch(e){}
-function showTab(t){
-  tab=t;try{localStorage.setItem('jujo-tab',t)}catch(e){}
-  document.querySelectorAll('#tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.tab===t);if(b.dataset.tab===t)b.scrollIntoView({inline:'nearest',block:'nearest'})});
-  document.querySelectorAll('#tools>section').forEach(x=>x.hidden=x.dataset.tab!==t||(x.id==='txted'&&!T[sel]));
+// ---- interfaz tipo app: foto a pantalla completa, Estilos / Herramientas / Guardar abajo ----
+const SECS={};document.querySelectorAll('#tools>section').forEach(x=>{const h=x.querySelector('h2');SECS[x.id==='txted'?'Editar':h.textContent]=x});
+const IC={
+  ajustar:'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4',
+  detalles:'M12 3l2.5 6 6.5.5-5 4.3 1.6 6.2L12 16.8 6.4 20l1.6-6.2-5-4.3 6.5-.5z',
+  curvas:'M4 20C9 20 9 4 20 4M4 4v16h16',
+  recortar:'M6 2v16h16M2 6h16v16',
+  girar:'M20 12a8 8 0 1 1-3-6.2M20 4v5h-5',
+  perspectiva:'M7 4h10l3 16H4z',
+  encuadre:'M4 4h16v16H4zM9 4v16M15 4v16',
+  pincel:'M18 3l3 3-9 9-3-3zM9 12l-4 4c-1 1-1 4-3 5 3 0 5-1 6-2l4-4',
+  selectivo:'M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M12 2v4M12 18v4M2 12h4M18 12h4',
+  borrador:'M3 17l8-8 6 6-4 4H7zM11 9l4-4 6 6-4 4M7 19h14',
+  fondo:'M4 20l5-6 3 3 3-4 5 7zM8 8m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
+  producto:'M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10',
+  efectos:'M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8',
+  vineta:'M3 5h18v14H3zM12 12m-5 0a5 4 0 1 0 10 0a5 4 0 1 0-10 0',
+  texto:'M5 5h14M12 5v14M9 19h6',
+  pegatinas:'M5 3h10l4 4v14H5zM15 3v4h4M9 13c1 2 5 2 6 0M9.5 10h0M14.5 10h0',
+  marcos:'M3 3h18v18H3zM7 7h10v10H7z',
+  collage:'M3 3h8v10H3zM13 3h8v6h-8zM13 11h8v10h-8zM3 15h8v6H3z',
+  plantillas:'M4 3h16v18H4zM8 7h8M8 11h8M8 15h5',
+  zoom:'M11 11m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M21 21l-5-5M8 11h6M11 8v6'
+};
+const TOOLS=[
+  {id:'ajustar',n:'Ajustar imagen',p:[['bri','Brillo',100],['con','Contraste',100],['sat','Saturación',100],['hl','Luces',0],['sd','Sombras',0],['war','Calidez',0],['hue','Tono',0],['fade','Desvanecer',0]]},
+  {id:'detalles',n:'Detalles',p:[['str','Estructura',0],['shp','Nitidez',0]]},
+  {id:'curvas',n:'Curvas',s:['Curvas']},
+  {id:'recortar',n:'Recortar',crop:1},
+  {id:'girar',n:'Girar',crop:1},
+  {id:'perspectiva',n:'Perspectiva',crop:1},
+  {id:'encuadre',n:'Encuadre',s:['Marco','Fondo']},
+  {id:'zoom',n:'Zoom',s:['Zoom']},
+  {id:'pincel',n:'Pincel',s:['Retocar por zonas'],m:'lb'},
+  {id:'selectivo',n:'Selectivo',s:['Retocar por zonas'],m:'pt'},
+  {id:'borrador',n:'Borrador',s:['Retocar por zonas'],m:'mx'},
+  {id:'fondo',n:'Quitar fondo',s:['Quitar el fondo']},
+  {id:'producto',n:'Producto',s:['Estilo producto','Plantillas']},
+  {id:'efectos',n:'Efectos',s:['Efectos']},
+  {id:'vineta',n:'Viñeta y grano',p:[['vig','Viñeta',0],['grain','Grano',0]]},
+  {id:'texto',n:'Texto',s:['Texto','Editar']},
+  {id:'pegatinas',n:'Pegatinas',s:['Pegatinas','Editar']},
+  {id:'marcos',n:'Marcos',s:['Marco decorativo']},
+  {id:'collage',n:'Collage',s:['Collage y doble exposición']},
+  {id:'plantillas',n:'Plantillas',s:['Plantillas']}
+];
+const svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+$('tgrid').innerHTML=TOOLS.map(t=>`<button data-tool="${t.id}">${svg(IC[t.id])}<span>${t.n}</span></button>`).join('');
+let BEFORE=null,PI=0;
+const ADJ={drag:null};
+function sheet(title,ok){$('shtitle').textContent=title;$('shok').hidden=!ok;$('shx').hidden=!ok;$('shclose').hidden=!!ok}
+function showSecs(names){document.querySelectorAll('#tools>section').forEach(x=>x.hidden=!names.some(n=>SECS[n]===x)||(x.id==='txted'&&!T[sel]))}
+function closeAll(){
+  TOOL=null;tab='';$('tools').classList.remove('open');$('adj').hidden=true;$('pill').hidden=true;$('plist').hidden=true;$('tgrid').hidden=true;
+  document.querySelectorAll('#bnav button').forEach(b=>b.classList.remove('on'));if(mode!=='move')setMode('move');
+  requestAnimationFrame(layout);
 }
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){showTab(b.dataset.tab);if(b.dataset.tab!=='ret'&&mode!=='move'&&mode!=='erase'&&mode!=='keep')setMode('move')}});
-showTab(tab);
+function openTab(t){
+  if(TOOL)endTool(false);
+  if(tab===t){closeAll();return}
+  closeAll();tab=t;document.querySelectorAll('#bnav button').forEach(b=>b.classList.toggle('on',b.dataset.nav===t));
+  $('tools').classList.add('open');
+  if(t==='her'){sheet('Herramientas',0);showSecs([]);$('tgrid').hidden=false}
+  if(t==='est'){sheet('Estilos',0);showSecs(['Filtros','Mis estilos'])}
+  if(t==='gua'){sheet('Guardar',0);showSecs(['Guardar'])}
+  requestAnimationFrame(layout);
+}
+function openTool(id){
+  const t=TOOLS.find(x=>x.id===id);if(!t)return;
+  if(t.crop){closeAll();cropOpen();return}
+  closeAll();TOOL=t;BEFORE=capture();tab='tool';
+  if(t.p){PI=0;$('adj').hidden=false;adjUI();$('pill').hidden=false}
+  else{$('tools').classList.add('open');sheet(t.n,1);showSecs(t.s);if(t.m)setMode(t.m)}
+  $('adjname').textContent=t.n;requestAnimationFrame(layout);
+}
+function endTool(ok){
+  if(!TOOL)return;const was=TOOL;
+  if(ok)snap2();else if(BEFORE)restore(BEFORE);
+  BEFORE=null;closeAll();if(was.id==='texto'||was.id==='pegatinas'){sel=-1;panel();render()}
+}
+// herramientas de deslizar: arrastra a los lados para cambiar, arriba/abajo para elegir el ajuste
+const pv=(id)=>{const e=$(id);return+e.value};
+function fmt(id,base){const x=pv(id)-base;return(x>0?'+':'')+Math.round(x)}
+function adjUI(){
+  const p=TOOL.p[PI],e=$(p[0]);
+  $('pill').innerHTML='';const a=document.createElement('b');a.textContent=p[1];const b=document.createElement('span');b.textContent=fmt(p[0],p[2]);$('pill').append(a,' ',b);
+  $('aslider').min=e.min;$('aslider').max=e.max;$('aslider').step=e.step||1;$('aslider').value=e.value;
+  $('pchips').innerHTML=TOOL.p.map((q,i)=>`<button data-pi="${i}" class="${i===PI?'on':''}">${q[1]} <small>${fmt(q[0],q[2])}</small></button>`).join('');
+  $('plist').innerHTML=TOOL.p.map((q,i)=>`<div class="${i===PI?'on':''}">${q[1]}<span>${fmt(q[0],q[2])}</span></div>`).join('');
+}
+function setP(val){const p=TOOL.p[PI],e=$(p[0]);e.value=val;e.dispatchEvent(new Event('input',{bubbles:true}));adjUI()}
+$('aslider').addEventListener('input',e=>setP(e.target.value));
+$('aslider').addEventListener('change',thumbsSoon);
+function adjDown(e){ADJ.drag={x:e.clientX,y:e.clientY,v:pv(TOOL.p[PI][0]),pi:PI,dir:''}}
+function adjMove(e){
+  const d=ADJ.drag,dx=e.clientX-d.x,dy=e.clientY-d.y;
+  if(!d.dir&&Math.hypot(dx,dy)>10)d.dir=Math.abs(dx)>Math.abs(dy)?'h':'v';
+  if(d.dir==='h'){const el=$(TOOL.p[PI][0]),rg=el.max-el.min,w=cv.getBoundingClientRect().width;setP(Math.max(+el.min,Math.min(+el.max,d.v+dx/w*rg*.8)))}
+  if(d.dir==='v'){$('plist').hidden=false;const n=TOOL.p.length,i=Math.max(0,Math.min(n-1,d.pi+Math.round(dy/36)));if(i!==PI){PI=i;adjUI()}}
+}
+function adjUp(){if(ADJ.drag&&ADJ.drag.dir==='h')thumbsSoon();ADJ.drag=null;$('plist').hidden=true}
+// comparar con la original mientras se mantiene pulsado
+let ORIG=false;
+const cmpOn=e=>{e.preventDefault();ORIG=true;render()},cmpOff=()=>{if(ORIG){ORIG=false;render()}};
+$('cmp').addEventListener('pointerdown',cmpOn);$('cmp').addEventListener('pointerup',cmpOff);$('cmp').addEventListener('pointerleave',cmpOff);$('cmp').addEventListener('pointercancel',cmpOff);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.nav)openTab(d.nav);
+  else if(d.tool)openTool(d.tool);
+  else if(d.pi!==undefined){PI=+d.pi;adjUI()}
+  else if(b.id==='shok'||b.id==='aok')endTool(true);
+  else if(b.id==='shx'||b.id==='ax')endTool(false);
+  else if(b.id==='shclose')TOOL?endTool(true):closeAll();
+});
+closeAll();
+
 $('edge').addEventListener('input',()=>{if(raw){buildMask();hist=[]}});
 $('pick').addEventListener('change',e=>{const f=e.target.files[0];if(f)load(URL.createObjectURL(f))});
 document.addEventListener('dragover',e=>e.preventDefault());
