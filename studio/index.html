@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jujo Studio</title>
-<meta name="claude:search" content="Editor de fotos en amarillo y negro para encajar una imagen en un marco: historia 9:16, post 4:5, cuadrado, horizontal o medida propia. Se elige el marco, se carga una foto y se amplía con los dedos o la barra de zoom tanto como haga falta, se mueve y se rellena el fondo con color o difuminado. Permite añadir pegatinas y formas, y escribir textos con decenas de fuentes, colores, fondos, borde, sombra y neón. Recorta, endereza y corrige la perspectiva. Retoque por zonas con pincel y puntos, borrador mágico, contorno y reflejo de producto, plantillas, tamaños para tiendas y edición de varias fotos a la vez. Quita el fondo con IA en el propio móvil, con pincel para borrar o recuperar zonas, tiene 18 filtros de color (Jujo, cine, retro, blanco y negro…) efectos HDR, brillo suave, contraste tonal, película, grunge y noir, curvas, perspectiva, e incluye luces, sombras, estructura, nitidez, brillo, contraste, saturación, viñeta, grano, sombra y esquinas redondeadas, y guarda la imagen al tamaño exacto del marco.">
+<meta name="claude:search" content="Editor de fotos en amarillo y negro para encajar una imagen en un marco: historia 9:16, post 4:5, cuadrado, horizontal o medida propia. Se elige el marco, se carga una foto y se amplía con los dedos o la barra de zoom tanto como haga falta, se mueve y se rellena el fondo con color o difuminado. Permite añadir pegatinas y formas, y escribir textos con decenas de fuentes, colores, fondos, borde, sombra y neón. Recorta, endereza y corrige la perspectiva. Retoque por zonas con pincel y puntos, borrador mágico, contorno y reflejo de producto, plantillas, tamaños para tiendas edición de varias fotos a la vez, collage, doble exposición, fondo espejo para ampliar la foto, desenfoque retrato, marcos decorativos, estilos guardados y deshacer/rehacer. Quita el fondo con IA en el propio móvil, con pincel para borrar o recuperar zonas, tiene 18 filtros de color (Jujo, cine, retro, blanco y negro…) efectos HDR, brillo suave, contraste tonal, película, grunge y noir, curvas, perspectiva, e incluye luces, sombras, estructura, nitidez, brillo, contraste, saturación, viñeta, grano, sombra y esquinas redondeadas, y guarda la imagen al tamaño exacto del marco.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -65,6 +65,8 @@ textarea{width:100%;font:18px Archivo,sans-serif;padding:10px 12px;border-radius
 #stgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px;margin-top:10px;max-height:290px;overflow-y:auto;background:var(--k);border-radius:10px;padding:8px}
 #stgrid button{font:34px/1 'Noto Color Emoji',sans-serif;padding:6px;min-height:56px;display:flex;align-items:center;justify-content:center}
 #stgrid svg{width:38px;height:38px}
+#txted[data-k=i] .ot,#txted[data-k=i] .oc,#txted:not([data-k=i]) .oi{display:none}
+#hbar{gap:8px}#hbar button{min-height:40px;padding:6px 14px}
 #txted[data-k=e] .ot,#txted[data-k=e] .oc,#txted[data-k=s] .ot,#txted:not([data-k=s]) .os{display:none}
 #filters{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
 #filters button{flex:none;width:92px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;scroll-snap-align:start}
@@ -81,6 +83,7 @@ textarea{width:100%;font:18px Archivo,sans-serif;padding:10px 12px;border-radius
 <main>
   <div id="stage">
     <div id="wrap"><canvas id="cv"></canvas></div>
+    <div class="row" id="hbar"><button data-a="hundo">Deshacer</button><button data-a="hredo">Rehacer</button></div>
     <p id="hint">Arrastra para mover · pellizca con dos dedos (o rueda del ratón) para ampliar</p>
   </div>
   <div>
@@ -112,7 +115,9 @@ textarea{width:100%;font:18px Archivo,sans-serif;padding:10px 12px;border-radius
       <div class="row">
         <button class="big" data-a="cropopen">Recortar y enderezar</button>
         <button data-a="croporig" id="croporig" hidden>Volver a la foto completa</button>
+        <button data-a="up2">Más resolución ×2</button>
       </div>
+      <p class="note" id="upmsg"></p>
       <p class="note">Elige la parte de la foto que quieres y ponla recta si salió torcida.</p>
     </section>
     <section id="cutsec">
@@ -138,6 +143,7 @@ textarea{width:100%;font:18px Archivo,sans-serif;padding:10px 12px;border-radius
         <label class="sl">Contorno <input type="range" id="olw" min="0" max="100" value="0"><output></output></label>
         <div class="row" id="olcs"></div>
         <label class="sl">Reflejo <input type="range" id="rfl" min="0" max="100" value="0"><output></output></label>
+        <label class="sl">Color del objeto <input type="range" id="objh" min="-180" max="180" value="0"><output></output></label>
       </div>
     </section>
     <section id="locsec">
@@ -225,7 +231,8 @@ textarea{width:100%;font:18px Archivo,sans-serif;padding:10px 12px;border-radius
         </div><div class="row" id="pal" style="margin-top:10px"></div>
         </div><div class="ot"><h3>Fondo del texto</h3>
         <div class="row" id="tbg"></div>
-        </div><div class="os"><h3>Forma</h3><div class="row"><button data-fm="fill">Relleno</button><button data-fm="line">Contorno</button></div><label class="sl">Grosor <input type="range" id="tlw" min="2" max="30" value="8"><output></output></label></div><h3>Efectos</h3><div class="ot">
+        </div><div class="os"><h3>Forma</h3><div class="row"><button data-fm="fill">Relleno</button><button data-fm="line">Contorno</button></div><label class="sl">Grosor <input type="range" id="tlw" min="2" max="30" value="8"><output></output></label></div>
+        <div class="oi"><h3>Mezcla</h3><div class="row" id="bms"></div></div><h3>Efectos</h3><div class="ot">
         <label class="sl">Borde <input type="range" id="tol" min="0" max="100" value="0"><output></output></label>
         </div><label class="sl">Sombra <input type="range" id="tsh" min="0" max="100" value="0"><output></output></label>
         <div class="ot"><label class="sl">Brillo neón <input type="range" id="tgl" min="0" max="100" value="0"><output></output></label>
@@ -272,6 +279,28 @@ textarea{width:100%;font:18px Archivo,sans-serif;padding:10px 12px;border-radius
       <label class="sl">Sombra <input type="range" id="sha" min="0" max="100" value="0"><output></output></label>
       <label class="sl">Esquinas <input type="range" id="rad" min="0" max="100" value="0"><output></output></label>
       <p class="note">Con la foto más pequeña que el marco y un fondo de color queda como foto de producto.</p>
+    </section>
+    <section>
+      <h2>Collage y doble exposición</h2>
+      <div class="row">
+        <label class="file">Hacer collage<input type="file" id="coll" accept="image/*" multiple></label>
+        <label class="file" style="background:var(--k3);color:var(--w);border-color:var(--k3)">Añadir otra foto encima<input type="file" id="addimg" accept="image/*"></label>
+      </div>
+      <div class="row" id="glay" style="margin-top:10px"></div>
+      <label class="sl">Separación <input type="range" id="gap" min="0" max="60" value="16"><output></output></label>
+      <p class="note">Para doble exposición: añade otra foto encima, agrándala y elige la mezcla «Aclarar» o «Pantalla» con menos opacidad.</p>
+    </section>
+    <section>
+      <h2>Marco decorativo</h2>
+      <div class="row" id="decos"></div>
+      <div class="row" id="decc" style="margin-top:10px"></div>
+      <label class="sl">Grosor <input type="range" id="decw" min="1" max="100" value="30"><output></output></label>
+    </section>
+    <section>
+      <h2>Mis estilos</h2>
+      <p class="note">Guarda tus filtros, efectos, curvas y ajustes para usarlos en otras fotos con un toque.</p>
+      <div class="row" style="margin-top:8px"><input type="text" id="stname" placeholder="Nombre del estilo" aria-label="Nombre del estilo" style="font:16px Archivo,sans-serif;min-height:44px;padding:6px 10px;border-radius:10px;border:2px solid var(--k3);background:var(--k);color:var(--w);flex:1 1 160px"><button data-a="stsave">Guardar estilo</button></div>
+      <div class="row" id="stlist" style="margin-top:10px"></div>
     </section>
     <section>
       <h2>Guardar</h2>
@@ -326,7 +355,7 @@ const FR=[
   {id:'fbc',n:'Portada Facebook',s:'1640×624',w:1640,h:624,g:2}
 ];
 const BG=[
-  {id:'blur',n:'Difuminado',c:'linear-gradient(135deg,#777,#333)'},
+  {id:'blur',n:'Difuminado',c:''},{id:'mirror',n:'Espejo (ampliar foto)',c:''},{id:'portrait',n:'Desenfoque retrato',c:''},
   {id:'#0b0b0b',c:'#0b0b0b'},{id:'#ffd400',c:'#ffd400'},{id:'#ffffff',c:'#ffffff'},{id:'#f2efe8',c:'#f2efe8'}
 ];
 const S={fr:'story',bg:'blur',z:1,x:0,y:0,rot:0,flip:false};
@@ -475,13 +504,13 @@ function look(I,need,fx,slot){
   fx=fx||FXS.find(f=>f.id===FX);
   const M=Math.max(I.width,I.height),side=need>=M?M:Math.min(M,[256,512,1024,2048,4096].find(b=>b>=need)||M),f=side/M;
   const it=fx.id==='none'?0:v('fint')/100;
-  const key=[lmVer,JSON.stringify(PTS),v('lhue'),pixKey(),imgVer,I===cut?'c':'s',side,filt(),fx.id,it,v('fade'),v('vig'),v('grain')].join('|');
+  const key=[I===cut?v('objh'):0,lmVer,JSON.stringify(PTS),v('lhue'),pixKey(),imgVer,I===cut?'c':'s',side,filt(),fx.id,it,v('fade'),v('vig'),v('grain')].join('|');
   slot=slot||(need===Infinity?'full':'prev');
   if(LC[slot]&&LC[slot].key===key)return LC[slot].c;
   const w=Math.max(1,Math.round(I.width*f)),h=Math.max(1,Math.round(I.height*f));
   const c=LC[slot]&&LC[slot].c.width===w&&LC[slot].c.height===h?LC[slot].c:document.createElement('canvas');
   c.width=w;c.height=h;const g=c.getContext('2d');
-  g.filter=filt();g.drawImage(I,0,0,w,h);
+  const oh=I===cut?v('objh'):0;g.filter=filt()+(oh?` hue-rotate(${oh}deg)`:'');g.drawImage(I,0,0,w,h);
   if(it>0){
     g.globalAlpha=it;g.filter=filt()+' '+fx.css;g.drawImage(I,0,0,w,h);g.filter='none';
     if(fx.o){g.globalCompositeOperation=fx.o[1];g.globalAlpha=fx.o[2]*it;g.fillStyle=fx.o[0];g.fillRect(0,0,w,h)}
@@ -536,7 +565,8 @@ function thumbs(){
 function draw(ctx,W,H,k,preview){
   PREV=!!preview;drawPhoto(ctx,W,H,k,!preview);PREV=false;
   ctx.setTransform(k,0,0,k,0,0);ctx.filter='none';
-  T.forEach((L,i)=>(L.k==='s'?drawShape:drawText)(ctx,L,W,H,k,preview&&i===sel));
+  T.forEach((L,i)=>(L.k==='s'?drawShape:L.k==='i'?drawImg:drawText)(ctx,L,W,H,k,preview&&i===sel));
+  ctx.setTransform(k,0,0,k,0,0);drawDeco(ctx,W,H);
 }
 function tfont(L,fs){return `${L.italic?'italic ':''}${L.bold?'700':'400'} ${fs}px "${L.f}", sans-serif`}
 function drawText(ctx,L,W,H,k,selected){
@@ -558,6 +588,28 @@ function drawText(ctx,L,W,H,k,selected){
   if(L.ol>0){ctx.lineWidth=L.ol/100*fs*.3;ctx.strokeStyle=L.oc;ctx.lineJoin='round';each((l,x,y)=>ctx.strokeText(l,x,y));ctx.shadowColor='transparent'}
   ctx.fillStyle=L.c;each((l,x,y)=>ctx.fillText(l,x,y));
   if(selected){ctx.shadowColor='transparent';ctx.globalAlpha=1;ctx.setLineDash([8/k,6/k]);ctx.lineWidth=2.5/k;ctx.strokeStyle='#ffd400';ctx.strokeRect(bx,by,BW,BH)}
+  ctx.restore();
+}
+function drawImg(ctx,L,W,H,k,selected){
+  const sc=L.size/1000*Math.max(W,H)/Math.max(L.im.width,L.im.height),dw=L.im.width*sc,dh=L.im.height*sc;L._b={w:dw,h:dh};
+  ctx.save();ctx.translate(L.x*W,L.y*H);ctx.rotate(L.rot*Math.PI/180);ctx.globalAlpha=L.op/100;ctx.globalCompositeOperation=L.bm||'source-over';
+  if(L.sh>0){ctx.shadowColor=`rgba(0,0,0,${.3+L.sh/200})`;ctx.shadowBlur=L.sh/100*Math.max(dw,dh)*.06*k;ctx.shadowOffsetY=L.sh/100*Math.max(dw,dh)*.02*k}
+  ctx.filter=filt();ctx.drawImage(L.im,-dw/2,-dh/2,dw,dh);ctx.filter='none';ctx.globalCompositeOperation='source-over';
+  if(selected){ctx.shadowColor='transparent';ctx.globalAlpha=1;ctx.setLineDash([8/k,6/k]);ctx.lineWidth=2.5/k;ctx.strokeStyle='#ffd400';ctx.strokeRect(-dw/2,-dh/2,dw,dh)}
+  ctx.restore();
+}
+const DECOS=[['none','Ninguno'],['thin','Borde fino'],['thick','Borde grueso'],['polaroid','Polaroid'],['round','Esquinas redondas'],['film','Película'],['double','Doble línea']];
+let deco='none',decc='#ffffff';
+function drawDeco(ctx,W,H){
+  if(deco==='none')return;const M=Math.min(W,H),t=v('decw')/100;ctx.save();ctx.fillStyle=decc;ctx.strokeStyle=decc;
+  const ring=(a,b,c,d)=>{ctx.beginPath();ctx.rect(0,0,W,H);ctx.rect(a,b,W-a-c,H-b-d);ctx.fill('evenodd')};
+  if(deco==='thin'){const b=M*.012*(.5+t*2);ring(b,b,b,b)}
+  if(deco==='thick'){const b=M*.05*(.4+t*2);ring(b,b,b,b)}
+  if(deco==='polaroid'){const b=M*.045*(.5+t*1.5);ring(b,b,b,b*3.6)}
+  if(deco==='round'){const r=M*.08*(.3+t*2);ctx.beginPath();ctx.rect(0,0,W,H);ctx.roundRect(0,0,W,H,r);ctx.fill('evenodd')}
+  if(deco==='double'){const b=M*.02*(.5+t*2);ctx.lineWidth=b*.35;ctx.strokeRect(b,b,W-2*b,H-2*b);ctx.lineWidth=b*.15;ctx.strokeRect(b*1.8,b*1.8,W-3.6*b,H-3.6*b)}
+  if(deco==='film'){const b=M*.07*(.5+t);ctx.fillStyle=decc==='#ffffff'?'#0b0b0b':decc;ctx.fillRect(0,0,W,b);ctx.fillRect(0,H-b,W,b);
+    ctx.fillStyle='rgba(255,255,255,.85)';const hw=b*.35,hh=b*.45,st=b*.7;for(let x=st/3;x<W;x+=st){ctx.beginPath();ctx.roundRect(x,(b-hh)/2,hw,hh,hw*.25);ctx.roundRect(x,H-b+(b-hh)/2,hw,hh,hw*.25);ctx.fill()}}
   ctx.restore();
 }
 function drawShape(ctx,L,W,H,k,selected){
@@ -585,11 +637,19 @@ function drawPhoto(ctx,W,H,k,full){
     ctx.save();ctx.filter=`blur(${v('blur')/1000*Math.max(W,H)*k}px) brightness(85%)`;const B=look(src,Math.max(W,H)*k/4,null,'bg');
     ctx.translate(W/2,H/2);ctx.rotate(S.rot*Math.PI/180);if(S.flip)ctx.scale(-1,1);
     ctx.drawImage(B,-src.width*c/2,-src.height*c/2,src.width*c,src.height*c);ctx.restore();
-  }else{ctx.fillStyle=S.bg;ctx.fillRect(0,0,W,H)}
+  }else{ctx.fillStyle=S.bg[0]==='#'?S.bg:'#0b0b0b';ctx.fillRect(0,0,W,H)}
+  if(S.hide)return;
   const sc=fitK(W,H)*S.z,dw=img.width*sc,dh=img.height*sc;
   const r=v('rad')/100*Math.min(dw,dh)/2,sh=v('sha')/100,LK=look(img,full?Infinity:Math.max(dw,dh)*k);
   ctx.save();
   ctx.translate(W/2+S.x*W,H/2+S.y*H);ctx.rotate(S.rot*Math.PI/180);if(S.flip)ctx.scale(-1,1);
+  if(S.bg==='mirror'||S.bg==='portrait'&&cutOn){
+    // espejo: rellena alrededor con la foto reflejada; retrato: la foto original desenfocada detrás de lo recortado
+    const B=look(src,Math.max(dw,dh)*k/3,null,'bg2');ctx.save();ctx.filter=`blur(${v('blur')/(S.bg==='mirror'?9000:2500)*Math.max(W,H)*k}px)`;
+    if(S.bg==='mirror'){const n=Math.ceil(Math.max(W/dw,H/dh))+1;for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){if(!i&&!j)continue;ctx.save();ctx.translate(i*dw,j*dh);ctx.scale(i%2?-1:1,j%2?-1:1);ctx.drawImage(B,-dw/2,-dh/2,dw,dh);ctx.restore()}}
+    else ctx.drawImage(B,-dw/2,-dh/2,dw,dh);
+    ctx.restore();
+  }
   if(cutOn){
     // con fondo quitado: la sombra sigue la silueta y no hay esquinas
     if(sh>0){ctx.shadowColor=`rgba(0,0,0,${.25+sh*.45})`;ctx.shadowBlur=sh*.05*Math.max(W,H)*k;ctx.shadowOffsetY=sh*.02*Math.max(W,H)*k}
@@ -623,10 +683,10 @@ function sync(){
   document.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===S.fr));
   document.querySelectorAll('[data-b]').forEach(b=>b.classList.toggle('on',b.dataset.b===S.bg));
   $('custom').classList.toggle('show',S.fr==='own');
-  $('blurrow').style.display=S.bg==='blur'?'':'none';
+  $('blurrow').style.display=/blur|portrait|mirror/.test(S.bg)?'':'none';
   const m=zMax();$('zoom').value=Math.round(Math.log(S.z)/Math.log(m)*1000);
   const[W,H]=size();$('zoomv').textContent=Math.round(S.z/(fillK(W,H)/fitK(W,H))*100)+'%';
-  const U={lhue:'°',lsize:'',mxsize:'',pr:'',pb:'',pc:'',ps:'',hl:'',sd:'',hue:'°',war:'',blur:'',brush:'',trot:'°',tsize:'',tsp:''};
+  const U={objh:'°',gap:'',decw:'',lhue:'°',lsize:'',mxsize:'',pr:'',pb:'',pc:'',ps:'',hl:'',sd:'',hue:'°',war:'',blur:'',brush:'',trot:'°',tsize:'',tsp:''};
   document.querySelectorAll('label.sl').forEach(l=>{const i=l.querySelector('input'),o=l.querySelector('output');if(o&&i.id!=='zoom')o.textContent=i.value+(i.id in U?U[i.id]:'%')});
 }
 const setZ=z=>{S.z=Math.max(.2,Math.min(zMax(),z));render()};
@@ -715,7 +775,7 @@ function load(url){const i=new Image();i.onload=()=>{
   const f=Math.min(1,4096/Math.max(i.width,i.height)),c=document.createElement('canvas');
   c.width=Math.round(i.width*f);c.height=Math.round(i.height*f);c.getContext('2d').drawImage(i,0,0,c.width,c.height);
   src=img=orig=c;imgVer++;srcHist=[];resetLocal();$('mxundo').hidden=true;cutOn=false;$('croporig').hidden=true;raw=null;hist=[];cutUI();setTimeout(thumbs,0);
-  const[W,H]=size();S.z=fillK(W,H)/fitK(W,H);S.x=S.y=0;S.rot=0;S.flip=false;layout()};i.src=url}
+  const[W,H]=size();S.z=fillK(W,H)/fitK(W,H);S.x=S.y=0;S.rot=0;S.flip=false;S.hide=false;layout();H1=[];H2=[];setTimeout(snap2,50)};i.src=url}
 
 // ---- quitar el fondo (IA u2netp ejecutada en el propio móvil) ----
 let session=null;
@@ -886,15 +946,16 @@ function hitText(px,py){
 function addText(o){T.push(Object.assign({},DEF,{y:.5+(T.length%4)*.08},o||{}));sel=T.length-1;panel();loadF(T[sel]);render()}
 const IDS={tlw:'lw',tsize:'size',trot:'rot',tsp:'sp',tlh:'lh',top:'op',tol:'ol',tsh:'sh',tgl:'gl'};
 function panel(){
-  const L=T[sel];$('txted').hidden=!L;if(L){$('txted').dataset.k=L.k||'t';$('edtitle').textContent=L.k==='s'?'Editar forma':L.k==='e'?'Editar pegatina':'Editar texto'}
+  const L=T[sel];$('txted').hidden=!L;if(L){$('txted').dataset.k=L.k||'t';$('edtitle').textContent=L.k==='i'?'Editar foto':L.k==='s'?'Editar forma':L.k==='e'?'Editar pegatina':'Editar texto'}
   $('layers').innerHTML=T.length>1?T.map((l,i)=>`<button data-ly="${i}" class="${i===sel?'on':''}"></button>`).join(''):'';
-  $('layers').querySelectorAll('button').forEach((b,i)=>b.textContent=T[i].k==='s'?'Forma':(T[i].t||' ').split('\n')[0].slice(0,14)||'Texto');
+  $('layers').querySelectorAll('button').forEach((b,i)=>b.textContent=T[i].k==='i'?'Foto '+(i+1):T[i].k==='s'?'Forma':(T[i].t||' ').split('\n')[0].slice(0,14)||'Texto');
   if(!L)return;
   if(document.activeElement!==$('ttext'))$('ttext').value=L.t;
   for(const id in IDS)$(id).value=L[IDS[id]];
   document.querySelectorAll('[data-font]').forEach(b=>b.classList.toggle('on',b.dataset.font===L.f));
   document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',!!L[b.dataset.t]));
   document.querySelectorAll('[data-al]').forEach(b=>b.classList.toggle('on',b.dataset.al===L.al));
+  document.querySelectorAll('[data-bm]').forEach(b=>b.classList.toggle('on',b.dataset.bm===(L.bm||'source-over')));
   document.querySelectorAll('[data-fm]').forEach(b=>b.classList.toggle('on',b.dataset.fm===L.fm));
   document.querySelectorAll('[data-tb]').forEach(b=>b.classList.toggle('on',b.dataset.tb===L.bg));
   document.querySelectorAll('[data-ct]').forEach(b=>b.classList.toggle('on',b.dataset.ct===ctarget));
@@ -1100,6 +1161,76 @@ $('multi').addEventListener('change',async e=>{
   if(dl){try{await dl.save({filename:`jujo-${out.length}-fotos.zip`,data:zip(out)});$('bmsg').textContent=`Guardadas ${out.length} fotos en un .zip.`;return}catch(err){if(err&&err.code==='declined'){$('bmsg').textContent='No se han guardado.';return}}}
   $('outimg').hidden=true;$('outimgs').innerHTML='';out.forEach(o=>{const im=document.createElement('img');im.src=o.url;im.alt='Foto terminada';$('outimgs').appendChild(im)});$('out').classList.add('show');
 });
+// ---- collage y fotos encima ----
+const BMS=[['source-over','Normal'],['screen','Pantalla'],['lighten','Aclarar'],['multiply','Multiplicar'],['overlay','Superponer'],['darken','Oscurecer'],['soft-light','Luz suave'],['difference','Diferencia']];
+$('bms').innerHTML=BMS.map(([k,n])=>`<button data-bm="${k}">${n}</button>`).join('');
+const GL={1:[[0,0,1,1]],2:[[0,0,1,.5],[0,.5,1,.5]],3:[[0,0,1,.5],[0,.5,.5,.5],[.5,.5,.5,.5]],4:[[0,0,.5,.5],[.5,0,.5,.5],[0,.5,.5,.5],[.5,.5,.5,.5]],5:[[0,0,.5,.4],[.5,0,.5,.4],[0,.4,1,.3],[0,.7,.5,.3],[.5,.7,.5,.3]],6:[[0,0,.5,1/3],[.5,0,.5,1/3],[0,1/3,.5,1/3],[.5,1/3,.5,1/3],[0,2/3,.5,1/3],[.5,2/3,.5,1/3]]};
+const GLAYS=[[[0,0,1,.5],[0,.5,1,.5]],[[0,0,.5,1],[.5,0,.5,1]],[[0,0,.5,.5],[.5,0,.5,.5],[0,.5,.5,.5],[.5,.5,.5,.5]],[[0,0,1,.6],[0,.6,.5,.4],[.5,.6,.5,.4]],[[0,0,1/3,1],[1/3,0,1/3,1],[2/3,0,1/3,1]]];
+let glay=0;
+function arrange(){
+  const im=T.filter(L=>L.k==='i');if(!im.length)return;const[W,H]=size(),cells=glay?GLAYS[glay-1]:GL[Math.min(6,im.length)],g=v('gap')/1000;
+  im.forEach((L,i)=>{const c=cells[i%cells.length],cw=c[2]*W-2*g*W,ch=c[3]*H-2*g*H,f=Math.min(cw/L.im.width,ch/L.im.height);
+    L.x=c[0]+c[2]/2;L.y=c[1]+c[3]/2;L.rot=0;L.size=Math.max(L.im.width*f,L.im.height*f)/Math.max(W,H)*1000});
+  render();
+}
+$('glay').innerHTML=['Automático','Arriba y abajo','Lado a lado','Cuadrícula 4','Grande + 2','Tres columnas'].map((n,i)=>`<button data-gl="${i}" class="${i?'':'on'}">${n}</button>`).join('');
+$('coll').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
+  T=T.filter(L=>L.k!=='i');for(const f of fs){try{T.push(Object.assign({},DEF,{k:'i',im:await fileImg(f),bm:'source-over',sh:0}))}catch(err){}}
+  S.hide=true;if(S.bg[0]!=='#')S.bg='#ffffff';sel=-1;panel();arrange();snapSoon()});
+$('addimg').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;T.push(Object.assign({},DEF,{k:'i',im:await fileImg(f),size:600,bm:'source-over',sh:30}));sel=T.length-1;panel();render();snapSoon()});
+$('gap').addEventListener('input',arrange);
+$('decos').innerHTML=DECOS.map(([k,n])=>`<button data-deco="${k}" class="${k==='none'?'on':''}">${n}</button>`).join('');
+$('decc').innerHTML=['#ffffff','#0b0b0b','#ffd400','#f2efe8','#ff3b30'].map(c=>`<button class="sw${c==='#ffffff'?' on':''}" data-dc="${c}" style="background:${c}" aria-label="Color del marco ${c}"></button>`).join('');
+$('decw').addEventListener('input',render);$('objh').addEventListener('input',render);
+// ---- más resolución ×2 (sin IA: ampliado suave + nitidez) ----
+function up2(){
+  const f=Math.min(2,6000/Math.max(src.width,src.height));if(f<=1.05){$('upmsg').textContent='La foto ya tiene la resolución máxima.';return}
+  const big=I=>{const c=document.createElement('canvas');c.width=Math.round(I.width*f);c.height=Math.round(I.height*f);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(I,0,0,c.width,c.height);return c};
+  const n=big(src),g=n.getContext('2d'),d=g.getImageData(0,0,n.width,n.height),B=blurOf(n,1.4*f);for(let i=0;i<d.data.length;i+=4)for(let j=0;j<3;j++)d.data[i+j]+=.9*(d.data[i+j]-B[i+j]);g.putImageData(d,0,0);
+  if(cutOn&&mask)mask=big(mask);src=n;imgVer++;resetLocal();if(cutOn)rebuild();else img=src;thumbs();render();
+  $('upmsg').textContent=`Ahora mide ${n.width} × ${n.height} px. Se ve más suave; no inventa detalle nuevo.`;
+}
+// ---- mis estilos (se guardan en este navegador) ----
+const SIDS=['hl','sd','str','shp','fes','bri','con','sat','war','hue','fade','vig','grain','fint'];
+const stLoad=()=>{try{return JSON.parse(localStorage.getItem('jujo-estilos')||'[]')}catch(e){return[]}};
+const stStore=a=>{try{localStorage.setItem('jujo-estilos',JSON.stringify(a))}catch(e){}};
+function stList(){const a=stLoad();$('stlist').innerHTML=a.length?'':'<span class="note">Todavía no tienes estilos guardados.</span>';a.forEach((o,i)=>{const b=document.createElement('button');b.dataset.st=i;b.textContent=o.n;const x=document.createElement('button');x.dataset.stdel=i;x.textContent='×';x.setAttribute('aria-label','Borrar estilo '+o.n);$('stlist').append(b,x)})}
+stList();
+// ---- deshacer / rehacer de todos los ajustes ----
+const RIDS=[...document.querySelectorAll('main input[type=range]')].map(e=>e.id).filter(i=>!['zoom','brush','lsize','lstr','mxsize','tilt','pv','ph'].includes(i));
+let H1=[],H2=[],hT=0,cid=0;
+const stKey=o=>JSON.stringify(o,(k,v)=>v instanceof HTMLCanvasElement?(v._id||(v._id=++cid)):k==='_b'?undefined:v);
+function capture(){return{S:{...S},T:T.map(L=>({...L})),R:Object.fromEntries(RIDS.map(i=>[i,$(i).value])),FX,EF,CV:JSON.parse(JSON.stringify(CV)),PTS:JSON.parse(JSON.stringify(PTS)),olc,deco,decc,src,cutOn,lmVer}}
+function snap2(){if(!src)return;const c=capture(),k=stKey(c);if(H1.length&&H1[H1.length-1].k===k)return;H1.push({c,k});if(H1.length>40)H1.shift();H2=[]}
+const snapSoon=()=>{clearTimeout(hT);hT=setTimeout(snap2,350)};
+function restore(c){
+  Object.assign(S,c.S);T=c.T.map(L=>({...L}));for(const i in c.R)$(i).value=c.R[i];FX=c.FX;EF=c.EF;for(const k in CV)CV[k]=c.CV[k];PTS=c.PTS;olc=c.olc;deco=c.deco;decc=c.decc;
+  if(src!==c.src){src=c.src;imgVer++}cutOn=c.cutOn;if(cutOn&&mask&&mask.width===src.width)rebuild();else{cutOn=false;img=src}
+  lmVer++;sel=-1;psel=-1;cutUI();panel();effUI();cdraw();ptUI();syncMarks();thumbs();layout();
+}
+function syncMarks(){
+  document.querySelectorAll('[data-fx]').forEach(x=>x.classList.toggle('on',x.dataset.fx===FX));
+  document.querySelectorAll('[data-deco]').forEach(x=>x.classList.toggle('on',x.dataset.deco===deco));
+  document.querySelectorAll('[data-dc]').forEach(x=>x.classList.toggle('on',x.dataset.dc===decc));
+  document.querySelectorAll('[data-olc]').forEach(x=>x.classList.toggle('on',x.dataset.olc===olc));
+}
+document.addEventListener('change',snapSoon);document.addEventListener('click',()=>setTimeout(snapSoon,0));cv.addEventListener('pointerup',snapSoon);$('ccv').addEventListener('pointerup',snapSoon);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.a==='hundo'){clearTimeout(hT);snap2();if(H1.length>1){H2.push(H1.pop());restore(H1[H1.length-1].c)}e.stopImmediatePropagation();return}
+  if(d.a==='hredo'){if(H2.length){const x=H2.pop();H1.push(x);restore(x.c)}e.stopImmediatePropagation();return}
+  if(d.bm&&T[sel]){T[sel].bm=d.bm;panel();render()}
+  if(d.gl!==undefined){glay=+d.gl;document.querySelectorAll('[data-gl]').forEach(x=>x.classList.toggle('on',x===b));arrange()}
+  if(d.deco){deco=d.deco;syncMarks();render()}
+  if(d.dc){decc=d.dc;syncMarks();render()}
+  if(d.b==='portrait'&&!cutOn){say('Para el desenfoque retrato, primero pulsa «Quitar el fondo».')}
+  if(d.b&&S.hide&&!T.some(L=>L.k==='i'))S.hide=false;
+  if(d.a==='up2'&&src){$('upmsg').textContent='Ampliando…';setTimeout(up2,30)}
+  if(d.a==='stsave'){const a=stLoad();a.push({n:$('stname').value.trim()||'Estilo '+(a.length+1),R:Object.fromEntries(SIDS.map(i=>[i,$(i).value])),FX,EF,CV});stStore(a);$('stname').value='';stList()}
+  if(d.st!==undefined){const o=stLoad()[d.st];if(o){for(const i in o.R)$(i).value=o.R[i];FX=o.FX;EF=o.EF;for(const k in CV)CV[k]=o.CV[k]||[[0,0],[1,1]];effUI();cdraw();syncMarks();thumbs();render()}}
+  if(d.stdel!==undefined){const a=stLoad();a.splice(+d.stdel,1);stStore(a);stList()}
+},true);
+
 $('edge').addEventListener('input',()=>{if(raw){buildMask();hist=[]}});
 $('pick').addEventListener('change',e=>{const f=e.target.files[0];if(f)load(URL.createObjectURL(f))});
 document.addEventListener('dragover',e=>e.preventDefault());
